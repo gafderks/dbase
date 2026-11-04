@@ -3,6 +3,7 @@ import tempfile
 
 from django.conf import settings
 from django.test.runner import DiscoverRunner
+from django.test.utils import override_settings
 
 
 class TempMediaMixin:
@@ -14,21 +15,24 @@ class TempMediaMixin:
     def setup_test_environment(self):
         "Create temp directory and update MEDIA_ROOT and default storage."
         super(TempMediaMixin, self).setup_test_environment()
-        settings._original_media_root = settings.MEDIA_ROOT
-        settings._original_file_storage = settings.DEFAULT_FILE_STORAGE
         self._temp_media = tempfile.mkdtemp()
-        settings.MEDIA_ROOT = self._temp_media
-        settings.DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
+        self._temporary_settings = override_settings(
+            MEDIA_ROOT=self._temp_media,
+            STORAGES={
+                **settings.STORAGES,
+                "default": {
+                    "BACKEND": "django.core.files.storage.FileSystemStorage",
+                },
+            },
+        )
+        self._temporary_settings.enable()
         print("Set up temporary media storage")
 
     def teardown_test_environment(self):
         "Delete temp storage."
         super(TempMediaMixin, self).teardown_test_environment()
+        self._temporary_settings.disable()
         shutil.rmtree(self._temp_media, ignore_errors=True)
-        settings.MEDIA_ROOT = settings._original_media_root
-        del settings._original_media_root
-        settings.DEFAULT_FILE_STORAGE = settings._original_file_storage
-        del settings._original_file_storage
         print("Removed temporary media storage")
 
 

@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "crispy_forms",
+    "crispy_bootstrap5",
     "djmoney",
     "camera.apps.CameraConfig",
     "adminsortable",
@@ -115,7 +116,7 @@ if not env("DOCKER_BUILD"):
         "default": {
             **env.db(),
             "TEST": {
-                "NAME": BASE_DIR / "db.test.sqlite3",
+                "NAME": str(BASE_DIR / "db.test.sqlite3"),
             },
         },
     }
@@ -154,8 +155,6 @@ TIME_ZONE = "Europe/Amsterdam"
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
 CACHES = {
@@ -186,14 +185,22 @@ STATICFILES_FINDERS = (
     "django.contrib.staticfiles.finders.AppDirectoriesFinder",
 )
 STATICFILES_DIRS = (BASE_DIR / "build",)
-STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 # Keep GIF and PNG images that are uploaded as the same format when thumbnailed
 THUMBNAIL_PRESERVE_FORMAT = True
 
-CRISPY_TEMPLATE_PACK = "bootstrap4"
+CRISPY_TEMPLATE_PACK = "bootstrap5"
+CRISPY_ALLOWED_TEMPLATE_PACKS = ("bootstrap5",)
 
 LOGIN_REDIRECT_URL = LOGOUT_REDIRECT_URL = "index"
 LOGIN_URL = "users:login"

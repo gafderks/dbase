@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.12']
+        python-version: ['3.14']
     env:
       SECRET_KEY: ${{ secrets.SECRET_KEY }}
       DATABASE_URL: 'sqlite:///db.sqlite3'
@@ -86,4 +86,3 @@ jobs:
         if: ${{ github.actor != 'dependabot[bot]' }}
         env:
           CC_TEST_REPORTER_ID: ${{ secrets.CC_TEST_REPORTER_ID }}
-

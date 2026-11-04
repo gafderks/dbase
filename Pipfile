@@ -4,7 +4,7 @@ url = "https://pypi.org/simple"
 verify_ssl = true
 
 [requires]
-python_version = "3.12"
+python_version = "3.14"
 
 [dev-packages]
 django-debug-toolbar = "*"
@@ -19,7 +19,8 @@ faker = "*"
 
 [packages]
 django-extensions = "*"
-django-crispy-forms = "==1.14.0"
+django-crispy-forms = "*"
+crispy-bootstrap5 = "*"
 django-money = "*"
 openpyxl = "*"
 django-environ = "*"
@@ -39,4 +40,4 @@ gunicorn = "*"
 psycopg = {extras = ["binary", "pool"], version = "*"}
 
 [pipenv]
-allow_prereleases = true
+allow_prereleases = false
