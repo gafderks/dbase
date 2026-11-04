@@ -1,13 +1,13 @@
 .catalog-masonry {
-  @include media-breakpoint-up(sm) {
+  @media (min-width: 576px) {
     column-count: 2;
   }
 
-  @include media-breakpoint-up(lg) {
+  @media (min-width: 992px) {
     column-count: 3;
   }
 
-  @include media-breakpoint-up(xl) {
+  @media (min-width: 1200px) {
     column-count: 4;
   }
 }

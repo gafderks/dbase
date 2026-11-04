@@ -1,4 +1,5 @@
 import $ from 'jquery';
+import { BootstrapToggle } from 'bootstrap5-toggle';
 import Booking from './booking.js';
 import BookingContainer from './booking-container.js';
 
@@ -47,37 +48,39 @@ export default class Game extends BookingContainer {
   _attachEvents() {
     super._attachEvents();
     // Attach move method to move buttons
-    this._$elem.find('.btn.move-game').click(e => {
+    this._$elem.find('.btn.move-game').on('click', e => {
       e.preventDefault();
       this.update(e.currentTarget);
     });
     // Attach update method to update button
-    this._$elem.find('form.game-form').submit(e => {
+    this._$elem.find('form.game-form').on('submit', e => {
       e.preventDefault();
       this.update(e.currentTarget);
     });
     // Card edit button
-    this._$elem.find('.btn.edit-game').click(() => this.toggleForm());
+    this._$elem.find('.btn.edit-game').on('click', () => this.toggleForm());
     // Form reset button
     this._$elem.find('form.game-form').on('reset', () => this.toggleForm());
-    // Bootstrap toggles
+    // Initialize toggle controls
     this._$elem.find('[data-toggle=toggle][type=checkbox]').each((i, elem) => {
-      $(elem).bootstrapToggle({
-        on: $(elem).data('on'),
-        off: $(elem).data('off'),
+      const toggle = new BootstrapToggle(elem, {
+        onlabel: $(elem).data('on'),
+        offlabel: $(elem).data('off'),
       });
-      // FIXME Set the width of the checkbox. https://github.com/gitbrent/bootstrap4-toggle/issues/26#issuecomment-581728024
+      toggle.init()
+        .then(() => toggle.attach())
+        .catch(error => console.error('Failed to initialize game toggle', error));
       $(elem).parent().css({
         height: '2.5rem',
         width: '112px'
       });
     });
     // Card delete button
-    this._$elem.find('.delete-game').click(e => {
+    this._$elem.find('.delete-game').on('click', e => {
       const $modal = $('#deleteGameModal');
       const gameName = this._$elem.find('.game-name').text();
-      $modal.find('.game-name').text($.trim(gameName));
-      $modal.find('.confirm-delete').off().click(() => this.update(e.currentTarget));
+      $modal.find('.game-name').text(gameName.trim());
+      $modal.find('.confirm-delete').off('click').on('click', () => this.update(e.currentTarget));
     });
   }
 
@@ -87,7 +90,7 @@ export default class Game extends BookingContainer {
 
   static initCreateGameForm(day) {
     const $form = day.elem.find('.game-form-create');
-    $form.submit(e => {
+    $form.on('submit', e => {
       e.preventDefault();
       Game.create(e.currentTarget, day);
     });

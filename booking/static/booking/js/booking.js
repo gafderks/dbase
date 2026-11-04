@@ -1,7 +1,6 @@
 import $ from 'jquery';
-import 'popper.js';
-import 'bootstrap';
-import 'bootstrap4-toggle';
+import { BootstrapToggle } from 'bootstrap5-toggle';
+import { Tooltip } from 'bootstrap';
 import Autocomplete from 'dbase/autocomplete';
 
 export default class Booking {
@@ -78,51 +77,55 @@ export default class Booking {
     const $bookingForm = this._$elem.find('form.booking-form');
     this._autocomplete = Autocomplete.getAutocomplete($bookingForm.find('.typeahead-materials'));
     // Attach update method to update button
-    $bookingForm.submit(e => {
+    $bookingForm.on('submit', e => {
       e.preventDefault();
       this.update(e.currentTarget);
     });
     // Booking edit button
-    this._$elem.find('.btn.edit-booking').click(() => {
+    this._$elem.find('.btn.edit-booking').on('click', () => {
       // Reset the value of the typeahead to the initial value
       this._autocomplete.reset();
       this.toggleForm();
     });
     // Form reset button
     $bookingForm.on('reset', () => this.toggleForm());
-    // Bootstrap toggles
+    // Initialize toggle controls
     this._$elem.find('[data-toggle=toggle][type=checkbox]').each((i, elem) => {
-      $(elem).bootstrapToggle({
-        on: $(elem).data('on'),
-        off: $(elem).data('off'),
+      const toggle = new BootstrapToggle(elem, {
+        onlabel: $(elem).data('on'),
+        offlabel: $(elem).data('off'),
       });
-      // FIXME Set the width of the checkbox. https://github.com/gitbrent/bootstrap4-toggle/issues/26#issuecomment-581728024
+      toggle.init()
+        .then(() => toggle.attach())
+        .catch(error => console.error('Failed to initialize booking toggle', error));
       $(elem).parent().css({
         height: '2.5rem',
         width: '112px'
       });
     });
     // Booking delete button
-    this._$elem.find('.delete-booking').click(e => {
+    this._$elem.find('.delete-booking').on('click', e => {
       const $modal = $('#deleteBookingModal');
       const bookingName = this._$elem.find('.booking-name').text();
-      $modal.find('.booking-name').text($.trim(bookingName));
-      $modal.find('.confirm-delete').off().click(() => {
+      $modal.find('.booking-name').text(bookingName.trim());
+      $modal.find('.confirm-delete').off('click').on('click', () => {
         this.update(e.currentTarget);
       });
     });
     // Tooltip
-    this._$elem.find('[data-toggle="tooltip"]').tooltip();
+    this._$elem.find('[data-bs-toggle="tooltip"]').each((i, elem) => {
+      Tooltip.getOrCreateInstance(elem);
+    });
     // Checkboxes retrieve status
     this._retrieve_checkbox_status();
     // Checkbox indeterminate on double click
-    this._$elem.find('.booking-check label').bind('dblclick', () => {
+    this._$elem.find('.booking-check label').on('dblclick', () => {
       window.getSelection().removeAllRanges(); // Remove accidental text selection
       this._$checkbox.prop('indeterminate', true);
       this._save_checkbox_status('indeterminate');
       this._container.onBookingCheckboxChanged();
     });
-    this._$elem.find('.booking-check input').change(() => {
+    this._$elem.find('.booking-check input').on('change', () => {
       this._save_checkbox_status(this._$checkbox.prop('checked'));
       this._container.onBookingCheckboxChanged();
     });
@@ -219,7 +222,7 @@ export default class Booking {
   static initCreateBookingForm(game) {
     const $form = game.elem.find('.booking-form-create');
     Autocomplete.getAutocomplete($form.find('.typeahead-materials'));
-    $form.submit(e => {
+    $form.on('submit', e => {
       e.preventDefault();
       Booking.create(e.currentTarget, game);
     });

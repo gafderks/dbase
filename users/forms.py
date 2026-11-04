@@ -36,5 +36,5 @@ class UserLoginForm(AuthenticationForm):
                 template="crispy/floating-labels.html",
                 css_class="form-control",
             ),
-            Submit("submit", _("Login"), css_class="btn btn-lg btn-primary btn-block"),
+            Submit("submit", _("Login"), css_class="btn btn-lg btn-primary w-100"),
         )

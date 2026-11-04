@@ -14,7 +14,7 @@
   | {{ current_event.name }} | {{ block.super }}
 {% endblock %}
 
-{% block body_attrs %}{{ block.super }} data-spy="scroll" data-target="" data-offset="100"{% endblock %}
+{% block body_attrs %}{{ block.super }} data-bs-spy="scroll" data-bs-target="#scroll_pills" data-bs-offset="100"{% endblock %}
 {% block body_class %}{% has_perm 'booking.book_on_event' user current_event as can_book_on_event %}{{ block.super }} {% if can_book_on_event %}editable{% endif %}{% endblock %}
 
 {% block content %}
@@ -25,7 +25,7 @@
       margin-left: 1.5em;
     }
 
-    span[data-toggle=tooltip][data-placement=right] {
+    span[data-bs-toggle=tooltip][data-bs-placement=right] {
       /* Offset the tooltip for list elements a little bit */
       padding-right: 1em;
     }
@@ -38,16 +38,16 @@
     <div class="col-md-8">
       <h1>{{ current_event.name }}</h1>
     </div>
-    <div class="col-md-4 text-center text-md-right my-2 my-md-0">
+    <div class="col-md-4 text-center text-md-end my-2 my-md-0">
       <div class="h2">
-        <div data-toggle="tooltip" data-placement="top" title="{% trans "Booking status" %}"
-             class="badge badge-secondary booking-status status-{{ current_event.booking_status.value }}">
+        <div data-bs-toggle="tooltip" data-bs-placement="top" title="{% trans "Booking status" %}"
+             class="badge text-bg-secondary booking-status status-{{ current_event.booking_status.value }}">
           {{ current_event.booking_status.label }}<br/>
           {% has_perm 'booking.book_on_event' user current_event as can_book_on_event %}
           {% if can_book_on_event %}
-            <small class="font-weight-light">{% trans "You may edit" %}</small>
+            <small class="fw-light">{% trans "You may edit" %}</small>
           {% else %}
-            <small class="font-weight-light">{% trans "You cannot edit" %}</small>
+            <small class="fw-light">{% trans "You cannot edit" %}</small>
           {% endif %}
         </div>
       </div>
@@ -56,28 +56,28 @@
     <div class="col-md-9">
       <table class="table table-sm small text-muted w-auto">
         <tr>
-          <td><i class="far fa-calendar-alt fa-fw"></i> {% trans "Event period" %}</td>
-          <td><span data-toggle="tooltip" data-placement="bottom" title="{% trans "Event period" %}">
+          <td><i class="fa-regular fa-calendar-days fa-fw"></i> {% trans "Event period" %}</td>
+          <td><span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans "Event period" %}">
             {{ current_event.event_start }} - {{ current_event.event_end }}
           </span>
           </td>
         </tr>
         <tr>
-          <td><i class="fas fa-unlock fa-fw"></i> {% trans "Start booking period" %}</td>
-          <td><span data-toggle="tooltip" data-placement="bottom" title="{{ current_event.booking_start }}">
+          <td><i class="fa-solid fa-unlock fa-fw"></i> {% trans "Start booking period" %}</td>
+          <td><span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ current_event.booking_start }}">
             {{ current_event.booking_start|naturaltime }}
           </span>
           </td>
         </tr>
         <tr>
-          <td><i class="fas fa-lock fa-fw"></i> {% trans "Booking deadline" %}</td>
-          <td><span data-toggle="tooltip" data-placement="bottom" title="{{ current_event.booking_end }}">
+          <td><i class="fa-solid fa-lock fa-fw"></i> {% trans "Booking deadline" %}</td>
+          <td><span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ current_event.booking_end }}">
             {{ current_event.booking_end|naturaltime }}
           </span></td>
         </tr>
         <tr class="border-bottom">
-          <td><i class="fas fa-user-lock fa-fw"></i> {% trans "Privileged booking deadline" %}</td>
-          <td><span data-toggle="tooltip" data-placement="bottom" title="{{ current_event.privileged_booking_end }}">
+          <td><i class="fa-solid fa-user-lock fa-fw"></i> {% trans "Privileged booking deadline" %}</td>
+          <td><span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ current_event.privileged_booking_end }}">
             {{ current_event.privileged_booking_end|naturaltime }}
           </span></td>
         </tr>
@@ -89,20 +89,20 @@
     <div class="col-auto">
       <p class="lead">{% trans "Material bookings" %}</p>
     </div>
-    <div class="col-12 col-sm text-sm-right mb-2 mb-sm-0">
+    <div class="col-12 col-sm text-sm-end mb-2 mb-sm-0">
       <div class="btn-toolbar d-inline-block" role="toolbar" aria-label="Toolbar with button groups">
-        <div class="btn-group mr-2 d-print-none" role="group" aria-label="{% trans "Export options" %}">
-          <a href="javascript:window.print()" data-toggle="tooltip" data-placement="top" class="btn btn-outline-secondary" title="{% trans "Print" %}"><i class="fas fa-print"></i></a>
-          <a href="{% if current_group %}{% url 'booking:api:excel_event' current_event.slug current_group.slug %}{% else %}{% url 'booking:api:excel_event' current_event.slug 'all' %}{% endif %}" data-toggle="tooltip" data-placement="top" class="btn btn-outline-secondary" title="{% trans "Export to Excel" %}"><i class="fas fa-file-excel"></i></a>
+        <div class="btn-group me-2 d-print-none" role="group" aria-label="{% trans "Export options" %}">
+          <a href="javascript:window.print()" data-bs-toggle="tooltip" data-bs-placement="top" class="btn btn-outline-secondary" title="{% trans "Print" %}"><i class="fa-solid fa-print"></i></a>
+          <a href="{% if current_group %}{% url 'booking:api:excel_event' current_event.slug current_group.slug %}{% else %}{% url 'booking:api:excel_event' current_event.slug 'all' %}{% endif %}" data-bs-toggle="tooltip" data-bs-placement="top" class="btn btn-outline-secondary" title="{% trans "Export to Excel" %}"><i class="fa-solid fa-file-excel"></i></a>
         </div>
-        <div class="btn-group mr-2" role="group" aria-label="{% trans "Display options" %}">
+        <div class="btn-group me-2" role="group" aria-label="{% trans "Display options" %}">
           {% block display_options %}
           {% endblock %}
         </div>
         <div class="btn-group" role="group" aria-label="{% trans "Group" %}" id="groupSelector">
           <div class="dropdown">
             <button class="btn btn-outline-secondary {% if perms.booking.view_others_groups_bookings %}dropdown-toggle"
-                    type="button" id="dropdownMenuButton" data-toggle="dropdown"
+                    type="button" id="dropdownMenuButton" data-bs-toggle="dropdown"
                     aria-haspopup="true" aria-expanded="false{% endif %}">
               {% if current_group %}
                 {{ current_group.name }}
@@ -131,7 +131,7 @@
             </li>
           {% endfor %}
       </ul>
-      <a href="#" class="btn btn-light align-self-start ml-3" title="{% trans "Scroll to top" %}" data-toggle="tooltip"><i class="fas fa-caret-up"></i></a>
+      <a href="#" class="btn btn-light align-self-start ms-3" title="{% trans "Scroll to top" %}" data-bs-toggle="tooltip"><i class="fa-solid fa-caret-up"></i></a>
     </nav>
     <div class="card-body">
       {% block event_days %}

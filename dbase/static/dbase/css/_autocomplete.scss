@@ -207,8 +207,9 @@ span.twitter-typeahead {
 	border: 1px solid rgba(0, 0, 0, 0.15);
 	border-radius: 0.25rem;
 }
-.dropdown-menu-right {
+.dropdown-menu-end {
 	left: auto;
+	right: 0;
 }
 .dropdown-item {
 	&:hover {

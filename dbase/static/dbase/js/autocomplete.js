@@ -1,4 +1,5 @@
 import $ from 'jquery';
+import { Modal } from 'bootstrap';
 
 import Bloodhound from 'corejs-typeahead/dist/bloodhound.js';
 import 'corejs-typeahead/dist/typeahead.jquery.js';
@@ -59,7 +60,7 @@ export default class Autocomplete {
   }
 
   openModal(target) {
-    $(target).modal('show', this.selectedItem);
+    Modal.getOrCreateInstance($(target).get(0)).show(this._$elem.get(0));
   }
 
   reset() {
@@ -91,7 +92,7 @@ export default class Autocomplete {
           suggestion: e => {
             let imgHtml;
             if (e.images.length > 0) {
-              imgHtml = `<div class="tt-suggestion-image float-right"><img src="${e.images[0]}"></div>`;
+              imgHtml = `<div class="tt-suggestion-image float-end"><img src="${e.images[0]}"></div>`;
             } else {
               imgHtml = '<div class="tt-suggestion-image tt-suggestion-no-image"></div>';
             }
@@ -115,7 +116,7 @@ export default class Autocomplete {
                           <div class="tt-suggestion-category">${this._$elem.data('addcustomtext').replace('{}', e.query)}</div>
                       </div>
                     </div>`);
-              $empty.click(_ => {
+              $empty.on('click', () => {
                 this.selectedItem = {
                   id: e.query,
                   name: e.query
@@ -140,7 +141,7 @@ export default class Autocomplete {
           suggestion: e => {
             let imgHtml;
             if (e.material.images.length > 0) {
-              imgHtml = `<div class="tt-suggestion-image float-right"><img src="${e.material.images[0]}"></div>`;
+              imgHtml = `<div class="tt-suggestion-image float-end"><img src="${e.material.images[0]}"></div>`;
             } else {
               imgHtml = '<div class="tt-suggestion-image tt-suggestion-no-image"></div>';
             }
@@ -159,14 +160,14 @@ export default class Autocomplete {
         }
       }
     );
-    this._$elem.bind('typeahead:select', (ev, suggestion) => {
+    this._$elem.on('typeahead:select', (ev, suggestion) => {
       if (suggestion.material !== undefined) {
         suggestion = suggestion.material;
         this._$elem.typeahead('val', suggestion.name);
       }
       this._selected = suggestion;
-      if (this._$elem.data('target')) {
-        this.openModal(this._$elem.data('target'));
+      if (this._$elem.data('bsTarget')) {
+        this.openModal(this._$elem.data('bsTarget'));
       }
       this.validate();
     });

@@ -1,6 +1,5 @@
 import $ from 'jquery';
-import 'popper.js';
-import 'bootstrap';
+import { Collapse, Tooltip } from 'bootstrap';
 import Booking from './booking.js';
 
 export default class BookingContainer {
@@ -15,15 +14,21 @@ export default class BookingContainer {
   }
 
   collapse() {
-    this._$elem.find('.card-body').collapse('hide');
+    Collapse.getOrCreateInstance(this._$elem.find('.card-body').get(0), {
+      toggle: false
+    }).hide();
   }
 
   show() {
-    this._$elem.find('.card-body').collapse('show');
+    Collapse.getOrCreateInstance(this._$elem.find('.card-body').get(0), {
+      toggle: false
+    }).show();
   }
 
   toggleCollapse() {
-    this._$elem.find('.card-body').collapse('toggle');
+    Collapse.getOrCreateInstance(this._$elem.find('.card-body').get(0), {
+      toggle: false
+    }).toggle();
   }
 
   _constructBookings() {
@@ -49,16 +54,18 @@ export default class BookingContainer {
 
   _attachEvents() {
     // Tooltip
-    this._$elem.find('[data-toggle="tooltip"]').tooltip();
+    this._$elem.find('[data-bs-toggle="tooltip"]').each((i, elem) => {
+      Tooltip.getOrCreateInstance(elem);
+    });
     // Toggle collapse
-    this._$elem.find('.card-name').click(_ => this.toggleCollapse());
+    this._$elem.find('.card-name').on('click', () => this.toggleCollapse());
     // Checkbox
-    this._$elem.find('.check-all label').bind('dblclick', _ => {
+    this._$elem.find('.check-all label').on('dblclick', () => {
       window.getSelection().removeAllRanges(); // Remove accidental text selection
       this._$checkAllCheckbox.prop('indeterminate', true);
       this._setAllBookingCheckboxes('indeterminate');
     });
-    this._$checkAllCheckbox.change(_ => {
+    this._$checkAllCheckbox.on('change', () => {
       this._setAllBookingCheckboxes(this._$checkAllCheckbox.prop('checked'));
     });
   }

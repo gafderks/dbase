@@ -1,12 +1,14 @@
 import gulp from 'gulp';
-// js
-import rollupStream from '@rollup/stream';
-import babel from 'rollup-plugin-babel';
+// JavaScript
+import { Readable } from 'node:stream';
+import { finished } from 'node:stream/promises';
+import path from 'node:path';
+import { rollup } from 'rollup';
+import Vinyl from 'vinyl';
+import { babel } from '@rollup/plugin-babel';
 import terser from 'gulp-terser';
 import rename from 'gulp-rename';
 import sourcemaps from 'gulp-sourcemaps';
-import source from 'vinyl-source-stream';
-import buffer from 'vinyl-buffer';
 import resolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import inject from '@rollup/plugin-inject';
@@ -18,9 +20,7 @@ import sass from 'gulp-dart-sass';
 import cssnano from 'cssnano';
 import autoprefixer from 'autoprefixer';
 import atImport from 'postcss-import';
-import pixrem from 'pixrem';
 // other
-// import imagemin from 'gulp-imagemin';
 import { deleteAsync as del } from 'del';
 import browserSync from 'browser-sync';
 
@@ -31,7 +31,13 @@ import catalog from './catalog/static/catalog/config.gulp.js';
 
 const configs = [booking, dbase, camera, catalog];
 
-const aliases = configs.filter(config => config.alias).map(config => config.alias);
+const aliases = configs.filter(config => config.alias).map(config => {
+  const scripts = Array.isArray(config.scripts) ? config.scripts[0] : config.scripts;
+  return {
+    ...config.alias,
+    replacement: path.resolve(scripts.srcDir, config.alias.replacement),
+  };
+});
 
 const server = browserSync.create();
 
@@ -60,14 +66,10 @@ function extract_tasks_from_configs(task_type) {
   return flatten(tasks_per_config);
 }
 
-function scripts() {
-  const tasks = extract_tasks_from_configs('scripts').map(config => {
-    return rollupStream({
-      input: config.srcDir + '/' + config.entry,
-      output: {
-        sourcemap: true,
-        format: 'umd',
-      },
+async function scripts() {
+  for (const config of extract_tasks_from_configs('scripts')) {
+    const bundle = await rollup({
+      input: path.resolve(config.srcDir, config.entry),
       context: 'window',
       plugins: [
         inject(
@@ -80,28 +82,63 @@ function scripts() {
           entries: aliases
         }),
         babel({
+          babelHelpers: 'bundled',
           exclude: 'node_modules/**'
         }),
         resolve(), commonjs()
       ],
-    }).pipe(source(config.entry, config.srcDir))
-      .pipe(buffer())
-      .pipe(sourcemaps.init({ loadMaps: true }))
-      .pipe(gulp.dest(config.dest)) // save .js
-      .pipe(terser())
-      .pipe(rename({ suffix: '.min' }))
-      .pipe(sourcemaps.write('.'))
-      .pipe(gulp.dest(config.dest)); // save .min.js
-  });
+    });
 
-  return merge(tasks);
+    let output;
+    try {
+      ({ output } = await bundle.generate({
+        sourcemap: 'inline',
+        format: 'umd',
+      }));
+    } finally {
+      await bundle.close();
+    }
 
+    if (output.length !== 1 || output[0].type !== 'chunk' || !output[0].map) {
+      throw new Error(`Expected a single JavaScript bundle with a source map for ${config.entry}`);
+    }
+
+    const chunk = output[0];
+    const base = path.resolve(config.srcDir);
+    const filePath = path.resolve(config.srcDir, config.entry);
+    const sourceMap = JSON.parse(chunk.map.toString());
+    const minifiedCode = chunk.code.replace(/(?:\r?\n)?\/\/# sourceMappingURL=.*(?:\r?\n)?$/, '');
+    const unminifiedFile = new Vinyl({
+      cwd: process.cwd(),
+      base,
+      path: filePath,
+      contents: Buffer.from(chunk.code),
+    });
+    const minifiedFile = new Vinyl({
+      cwd: process.cwd(),
+      base,
+      path: filePath,
+      contents: Buffer.from(minifiedCode),
+    });
+    unminifiedFile.sourceMap = sourceMap;
+    minifiedFile.sourceMap = sourceMap;
+
+    await finished(
+      Readable.from([unminifiedFile], { objectMode: true }).pipe(gulp.dest(config.dest))
+    );
+    await finished(
+      Readable.from([minifiedFile], { objectMode: true })
+        .pipe(terser())
+        .pipe(rename({ suffix: '.min' }))
+        .pipe(sourcemaps.write('.'))
+        .pipe(gulp.dest(config.dest))
+    );
+  }
 }
 
 function styles() {
   const processors = [
     atImport,
-    pixrem,
     autoprefixer,
     cssnano
   ];

@@ -1,13 +1,13 @@
+@use 'autocomplete';
+@use 'floating-labels';
+
+@use 'navigation';
+@use 'footer';
+
 // Bootstrap
-@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap/dist/css/bootstrap.css';
 // Bootstrap toggle
-@import 'bootstrap4-toggle/css/bootstrap4-toggle.min.css';
-
-@import 'autocomplete';
-@import 'floating-labels';
-
-@import 'navigation';
-@import 'footer';
+@import 'bootstrap5-toggle/css/bootstrap5-toggle.min.css';
 
 
 /* Used in login page */

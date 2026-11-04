@@ -1,5 +1,6 @@
 import PartOfDay from './partofday.js';
 import Game from './game.js';
+import { ScrollSpy } from 'bootstrap';
 
 export default class Day {
 
@@ -27,14 +28,14 @@ export default class Day {
     for (const partOfDay of this._partOfDays) {
       partOfDay.sortGames(order, trigger_game);
     }
-    $('body').scrollspy('refresh');
+    ScrollSpy.getOrCreateInstance(document.body).refresh();
   }
 
   updateNavigation(nav) {
     const $nav = $(nav);
     this._$nav.replaceWith($nav);
     this._$nav = $nav;
-    $('body').scrollspy('refresh');
+    ScrollSpy.getOrCreateInstance(document.body).refresh();
   }
 
   _constructPartOfDays() {

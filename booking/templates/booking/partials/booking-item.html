@@ -19,15 +19,15 @@
       <form></form>
     {% endif %}
   </td>
-  <td class="booking-check booking-info d-flex align-items-center col-auto pl-md-3 pl-sm-2">
-    <div class="custom-control custom-checkbox">
-      <input type="checkbox" class="custom-control-input" id="check-booking-{{ booking.pk }}">
-      <label class="custom-control-label" for="check-booking-{{ booking.pk }}"></label>
+  <td class="booking-check booking-info d-flex align-items-center col-auto ps-md-3 ps-sm-2">
+    <div class="form-check ">
+      <input type="checkbox" class="form-check-input" id="check-booking-{{ booking.pk }}">
+      <label class="form-check-label" for="check-booking-{{ booking.pk }}"></label>
     </div>
   </td>
   <td class="booking-material booking-info col col-md-3">
     {% if booking.material %}
-      <a role="button" data-catalog-item="{% url 'catalog:material_modal' booking.material.pk %}" data-toggle="modal" data-target="#catalogModal" class="text-dark booking-name">
+      <a role="button" data-catalog-item="{% url 'catalog:material_modal' booking.material.pk %}" data-bs-toggle="modal" data-bs-target="#catalogModal" class="text-dark booking-name">
         {{ booking }}
       </a>
     {% else %}
@@ -39,8 +39,8 @@
       {% if booking.material %}
         {{ booking.material.categories.all.0 }}
       {% else %}
-        <span title="{% trans "This booking needs review" %}" data-toggle="tooltip" data-placement="right">
-          <i class="fas fa-exclamation-triangle text-warning"></i>
+        <span title="{% trans "This booking needs review" %}" data-bs-toggle="tooltip" data-bs-placement="right">
+          <i class="fa-solid fa-triangle-exclamation text-warning"></i>
           {% trans "Custom material" %}
         </span>
       {% endif %}
@@ -52,16 +52,16 @@
   {% if include_game %}
     {% if include_group %}
       <td class="booking-game-group booking-info col-3 col-md-2" data-group-id="{{ booking.game.group.pk }}">
-        <div class="text-truncate" title="{{ booking.game.group.name }}" data-toggle="tooltip" data-placement="left">{{ booking.game.group.name }}</div>
+        <div class="text-truncate" title="{{ booking.game.group.name }}" data-bs-toggle="tooltip" data-bs-placement="left">{{ booking.game.group.name }}</div>
         <div class="booking-game small text-muted">
-          <a class="text-truncate" title="{{ booking.game.name }}" data-toggle="tooltip" data-placement="left" href="{% url "booking:event_games_group" booking.game.event.slug booking.game.group.slug %}#game{{ booking.game.pk }}">
+          <a class="text-truncate" title="{{ booking.game.name }}" data-bs-toggle="tooltip" data-bs-placement="left" href="{% url "booking:event_games_group" booking.game.event.slug booking.game.group.slug %}#game{{ booking.game.pk }}">
             {{ booking.game.name }}
           </a>
         </div>
       </td>
     {% else %}
       <td class="booking-game booking-info d-flex align-items-center col-3 col-md-2">
-        <a class="text-truncate" title="{{ booking.game.name }}" data-toggle="tooltip" data-placement="left" href="{% url "booking:event_games_group" booking.game.event.slug booking.game.group.slug %}#game{{ booking.game.pk }}">
+        <a class="text-truncate" title="{{ booking.game.name }}" data-bs-toggle="tooltip" data-bs-placement="left" href="{% url "booking:event_games_group" booking.game.event.slug booking.game.group.slug %}#game{{ booking.game.pk }}">
           {{ booking.game.name }}
         </a>
       </td>
@@ -69,16 +69,16 @@
   {% endif %}
   <td class="booking-workweek booking-info d-flex align-items-center justify-content-center col-1 col-md-1">
     {% if booking.workweek %}
-      <i class="fas fa-check"></i>
+      <i class="fa-solid fa-check"></i>
     {% endif %}
     {% if can_edit_booking  %}
-    <div class="booking-controls editor text-right position-absolute align-items-center show-xs">
+    <div class="booking-controls editor text-end position-absolute align-items-center show-xs">
       <div class="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
-        <div class="btn-group mr-2 d-print-none" role="group" aria-label="{% trans "Booking options" %}">
-          <span data-toggle="modal" data-target="#deleteBookingModal" data-action="{% url 'booking:api:delete_booking' booking.id %}" class="delete-booking" data-method="post">
-            <a href="javascript:void(0);" data-toggle="tooltip" data-placement="bottom" class="btn btn-outline-danger rounded-left" style="border-radius: 0;" title="{% trans "Delete" %}"><i class="far fa-trash-alt"></i></a>
+        <div class="btn-group me-2 d-print-none" role="group" aria-label="{% trans "Booking options" %}">
+          <span data-bs-toggle="modal" data-bs-target="#deleteBookingModal" data-action="{% url 'booking:api:delete_booking' booking.id %}" class="delete-booking" data-method="post">
+            <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-danger rounded-0" title="{% trans "Delete" %}"><i class="fa-regular fa-trash-can"></i></a>
           </span>
-          <a href="javascript:void(0);" data-toggle="tooltip" data-placement="bottom" class="btn btn-outline-secondary edit-booking" title="{% trans "Edit" %}"><i class="fas fa-edit"></i></a>
+          <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-secondary edit-booking" title="{% trans "Edit" %}"><i class="fa-solid fa-pen-to-square"></i></a>
         </div>
       </div>
     </div>
@@ -87,19 +87,19 @@
   {% spaceless %}
   <td class="booking-comment booking-info text-truncate d-flex align-items-center col-md col-12 mt-n2 mt-md-0 small text-muted text-wrap flex-wrap">
     {% if booking.comment %}
-      <span data-toggle="tooltip" data-placement="bottom" title="{% trans "Comment" %}">
-        <i class="far fa-fw fa-comment text-secondary mr-2 d-md-none"></i>
+      <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans "Comment" %}">
+        <i class="fa-regular fa-fw fa-comment text-secondary me-2 d-md-none"></i>
       </span>
       {{ booking.comment }}
     {% endif %}
     {% if can_edit_booking %}
-    <div class="booking-controls editor text-right position-absolute align-items-center show-md">
+    <div class="booking-controls editor text-end position-absolute align-items-center show-md">
       <div class="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
-        <div class="btn-group mr-2 d-print-none" role="group" aria-label="{% trans "Booking options" %}">
-          <span data-toggle="modal" data-target="#deleteBookingModal" data-action="{% url 'booking:api:delete_booking' booking.id %}" class="delete-booking" data-method="post">
-            <a href="javascript:void(0);" data-toggle="tooltip" data-placement="bottom" class="btn btn-outline-danger rounded-left" style="border-radius: 0;" title="{% trans "Delete" %}"><i class="far fa-trash-alt"></i></a>
+        <div class="btn-group me-2 d-print-none" role="group" aria-label="{% trans "Booking options" %}">
+          <span data-bs-toggle="modal" data-bs-target="#deleteBookingModal" data-action="{% url 'booking:api:delete_booking' booking.id %}" class="delete-booking" data-method="post">
+            <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-danger rounded-0" title="{% trans "Delete" %}"><i class="fa-regular fa-trash-can"></i></a>
           </span>
-          <a href="javascript:void(0);" data-toggle="tooltip" data-placement="bottom" class="btn btn-outline-secondary edit-booking" title="{% trans "Edit" %}"><i class="fas fa-edit"></i></a>
+          <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-secondary edit-booking" title="{% trans "Edit" %}"><i class="fa-solid fa-pen-to-square"></i></a>
         </div>
       </div>
     </div>

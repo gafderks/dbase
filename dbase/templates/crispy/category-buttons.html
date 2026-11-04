@@ -6,7 +6,7 @@
 {% if field.is_hidden %}
     {{ field }}
 {% else %}
-  <{% if tag %}{{ tag }}{% else %}div{% endif %} id="div_{{ field.auto_id }}" class="{% if not field|is_checkbox %}form-group{% if 'form-horizontal' in form_class %} row{% endif %}{% else %}{%if use_custom_control%}custom-control custom-checkbox{% else %}form-check{% endif %}{% endif %}{% if wrapper_class %} {{ wrapper_class }}{% endif %}{% if field.css_classes %} {{ field.css_classes }}{% endif %}">
+  <{% if tag %}{{ tag }}{% else %}div{% endif %} id="div_{{ field.auto_id }}" class="{% if not field|is_checkbox %}mb-3{% if 'form-horizontal' in form_class %} row{% endif %}{% else %}form-check{% endif %}{% if wrapper_class %} {{ wrapper_class }}{% endif %}{% if field.css_classes %} {{ field.css_classes }}{% endif %}">
     {% if field.label and form_show_labels %}
       <label for="{{ field.id_for_label }}" class="d-block {% if 'form-horizontal' in form_class %}col-form-label {% endif %}{{ label_class }} {% if field.field.required %} requiredField{% endif %}">
           {{ field.label|safe }}{% if field.field.required %}<span class="asteriskField">*</span>{% endif %}
@@ -19,8 +19,8 @@
               {{ node }}
           </button>
           {% if not node.is_leaf_node %}
-            <button type="button" class="btn {% if field.value in node|descendant_pks %}btn-secondary{% else %}btn-outline-secondary{% endif %} dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              <span class="sr-only">Toggle Dropdown</span>
+            <button type="button" class="btn {% if field.value in node|descendant_pks %}btn-secondary{% else %}btn-outline-secondary{% endif %} dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              <span class="visually-hidden">Toggle Dropdown</span>
             </button>
             <div class="dropdown-menu">
               {{ children }}

@@ -197,7 +197,7 @@ class EventViewPage(object):
             # Click the cancel button
             self.test.wait_for(
                 lambda: delete_confirmation.find_element(
-                    By.CSS_SELECTOR, 'button[data-dismiss="modal"]'
+                    By.CSS_SELECTOR, 'button[data-bs-dismiss="modal"]'
                 ).click()
             )
 

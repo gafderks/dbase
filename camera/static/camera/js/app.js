@@ -1,7 +1,6 @@
 import 'dbase/app';
 
 import $ from 'jquery';
-import 'bootstrap';
 
 import 'dbase/ajax_csrf';
 
@@ -80,7 +79,7 @@ import 'dbase/ajax_csrf';
       ev.preventDefault();
     }, false);
 
-    $('.camera-back').click(() => {
+    $('.camera-back').on('click', () => {
       showCamera();
     });
 
@@ -93,7 +92,7 @@ import 'dbase/ajax_csrf';
         idx: i
       };
       materials.push(material);
-      $(elem).click(() => {
+      $(elem).on('click', () => {
         setMaterial(material);
       });
     });
@@ -104,9 +103,9 @@ import 'dbase/ajax_csrf';
       showCamera();
     }
 
-    $('.camera-skip').click(() => nextMaterial());
+    $('.camera-skip').on('click', () => nextMaterial());
 
-    $('.camera-save').click(() => {
+    $('.camera-save').on('click', () => {
       $.ajax({
         type: 'POST',
         url: '/camera/upload',

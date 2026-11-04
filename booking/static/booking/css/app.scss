@@ -1,6 +1,6 @@
-@import 'dbase/static/dbase/css/app';
-@import 'catalog/static/catalog/css/material_card';
+@use 'dbase/static/dbase/css/app';
+@use 'catalog/static/catalog/css/material_card';
 
-@import 'booking';
-@import 'event';
-@import 'filter';
+@use 'booking';
+@use 'event';
+@use 'filter';

@@ -15,7 +15,7 @@ function getCookie(name) {
   if (document.cookie && document.cookie !== '') {
     let cookies = document.cookie.split(';');
     for (let cookie of cookies) {
-      cookie = $.trim(cookie);
+      cookie = cookie.trim();
       // Does this cookie string begin with the name we want?
       if (cookie.substring(0, name.length + 1) === (name + '=')) {
         cookieValue = decodeURIComponent(
@@ -38,4 +38,3 @@ $.ajaxPrefilter(function (options, originalOptions, xhr) {
     xhr.setRequestHeader('X-CSRFToken', csrftoken);
   }
 });
-

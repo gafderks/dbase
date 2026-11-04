@@ -172,8 +172,8 @@ class GameForm(forms.ModelForm):
         }
         labels = {
             "name": __("Game name"),
-            "location": "<i class='fas fa-map-marker-alt'></i> " + __("Location"),
-            "part_of_day": "<i class='fas fa-clock'></i> " + __("Part of day"),
+            "location": "<i class='fa-solid fa-location-dot'></i> " + __("Location"),
+            "part_of_day": "<i class='fa-solid fa-clock'></i> " + __("Part of day"),
         }
         _("Game name"), _("Location"), _("Part of day")  # For detection by makemessages
         help_texts = {"name": None, "location": None, "part_of_day": None}
@@ -275,7 +275,7 @@ class BookingForm(forms.ModelForm):
             "material": "",
             "amount": __("Amount"),
             "workweek": __("Workweek"),
-            "comment": "<i class='far fa-comment'></i> " + __("Comment"),
+            "comment": "<i class='fa-regular fa-comment'></i> " + __("Comment"),
         }
         _("Amount"), _("Workweek"), _("Comment")  # For detection by makemessages
         help_texts = {

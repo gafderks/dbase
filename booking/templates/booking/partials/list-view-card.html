@@ -11,16 +11,16 @@
       <table class="bookings-table table table-sm table-hover mb-0">
         <thead>
           <tr class="d-flex">
-            <th scope="col" class="booking-check check-all text-center col-auto pl-md-3 pl-sm-2">
-              <div class="custom-control custom-checkbox" data-toggle="tooltip" data-placement="top" title="{% trans "Set status on all bookings" %}">
-                <input type="checkbox" class="custom-control-input" id="check-all-{{ day.isoformat }}{{ part_of_day }}{{ list_view_filter.pk }}">
-                <label class="custom-control-label" for="check-all-{{ day.isoformat }}{{ part_of_day }}{{ list_view_filter.pk }}"></label>
+            <th scope="col" class="booking-check check-all text-center col-auto ps-md-3 ps-sm-2">
+              <div class="form-check " data-bs-toggle="tooltip" data-bs-placement="top" title="{% trans "Set status on all bookings" %}">
+                <input type="checkbox" class="form-check-input" id="check-all-{{ day.isoformat }}{{ part_of_day }}{{ list_view_filter.pk }}">
+                <label class="form-check-label" for="check-all-{{ day.isoformat }}{{ part_of_day }}{{ list_view_filter.pk }}"></label>
               </div>
             </th>
             <th scope="col" class="booking-material col col-md-3">{% trans "Material" %}</th>
-            <th scope="col" class="booking-amount col-2 col-md-2 text-truncate" data-toggle="tooltip" title="{% trans "Amount" %}">{% trans "Amount" %}</th>
-            <th scope="col" class="booking-game col-3 col-md-2 text-truncate" data-toggle="tooltip" title="{% trans "Game" %}">{% trans "Game" %}</th>
-            <th scope="col" class="booking-workweek text-center col-1 col-md-1 text-truncate" data-toggle="tooltip" title="{% trans "Workweek" %}">{% trans "Workweek" %}</th>
+            <th scope="col" class="booking-amount col-2 col-md-2 text-truncate" data-bs-toggle="tooltip" title="{% trans "Amount" %}">{% trans "Amount" %}</th>
+            <th scope="col" class="booking-game col-3 col-md-2 text-truncate" data-bs-toggle="tooltip" title="{% trans "Game" %}">{% trans "Game" %}</th>
+            <th scope="col" class="booking-workweek text-center col-1 col-md-1 text-truncate" data-bs-toggle="tooltip" title="{% trans "Workweek" %}">{% trans "Workweek" %}</th>
             <th scope="col" class="booking-comment d-none d-md-table-cell col">{% trans "Comment" %}</th>
           </tr>
         </thead>

@@ -1,3 +1,4 @@
+import { Tooltip } from 'bootstrap';
 import BookingContainer from './booking-container.js';
 
 /* global gettext, ngettext */
@@ -106,33 +107,33 @@ export default class List extends BookingContainer {
       // Text for stock
       const stock = duplicates_set[0].stock;
       const stock_placeholder = stock ? `${gettext('Stock')}: ${stock}` : '';
-      const stock_text = stock ? `<i class="fas fa-store-alt"></i> ${stock}` : '';
+      const stock_text = stock ? `<i class="fa-solid fa-store"></i> ${stock}` : '';
       const duplicate_bar = $('<tr>').addClass('booking booking-duplicate-handler d-flex flex-wrap')
         .append(
-          $('<td>').addClass('booking-duplicate-dir col-auto pl-md-3 pl-sm-2 d-flex align-items-center')
-            .html('<i class="far fa-folder fa-fw"></i><i class="far fa-folder-open fa-fw"></i>'),
+          $('<td>').addClass('booking-duplicate-dir col-auto ps-md-3 ps-sm-2 d-flex align-items-center')
+            .html('<i class="fa-regular fa-folder fa-fw"></i><i class="fa-regular fa-folder-open fa-fw"></i>'),
           duplicates_set[0].elem.find('.booking-material').clone(),
           stock ?
             $('<td>').addClass('col-2')
               .append(
                 $('<div>').addClass('text-truncate').attr({
-                  'title': total_amounts, 'data-toggle': 'tooltip', 'data-placement': 'left'
+                  'title': total_amounts, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'left'
                 }).text(total_amounts),
                 $('<div>').addClass('small text-muted text-truncate').attr({
-                  'title': stock_placeholder, 'data-toggle': 'tooltip', 'data-placement': 'left'
+                  'title': stock_placeholder, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'left'
                 }).html(stock_text),
               ) :
             $('<td>').addClass('d-flex align-items-center col-2').text(total_amounts),
           $('<td>').addClass('col-4 col-md')
             .append(
               $('<div>').addClass('text-truncate').attr({
-                'title': bookings_text, 'data-toggle': 'tooltip', 'data-placement': 'left'
+                'title': bookings_text, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'left'
               }).text(bookings_text),
               $('<div>').addClass('small text-muted text-truncate').attr({
-                'title': games_text, 'data-toggle': 'tooltip', 'data-placement': 'left'
+                'title': games_text, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'left'
               }).text(games_text),
             )
-        ).click(
+        ).on('click',
           ev => {
             $(ev.currentTarget).toggleClass('open');
             for (let duplicate of duplicates_set) {
@@ -143,8 +144,11 @@ export default class List extends BookingContainer {
       // remove label relationship
       duplicate_bar.find('label').attr('for', '');
       // remove material modal
-      duplicate_bar.find('[data-target="#catalogModal"]').removeAttr('data-target data-toggle data-catalog-item role');
+      duplicate_bar.find('[data-bs-target="#catalogModal"]').removeAttr('data-bs-target data-bs-toggle data-catalog-item role');
       duplicates_set[0].elem.before(duplicate_bar);
+      duplicate_bar.find('[data-bs-toggle="tooltip"]').each((i, elem) => {
+        Tooltip.getOrCreateInstance(elem);
+      });
       for (let duplicate of duplicates_set) {
         duplicate.elem.addClass('booking-duplicate d-none').removeClass('d-flex');
       }
