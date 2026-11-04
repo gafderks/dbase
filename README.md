@@ -22,13 +22,42 @@ Docker management
 2. After every update run migrations `docker-compose run web python manage.py migrate`
 3. Add a super user using `docker-compose run web python manage.py createsuperuser`
 
+VS Code development container
+-----------------------------
+
+For day-to-day development, use the VS Code Dev Containers extension with Docker
+Desktop (or another Docker Engine with Compose). Open this repository in VS Code
+and run **Dev Containers: Reopen in Container** from the Command Palette. The
+container installs the Python and npm development dependencies, builds frontend
+assets, prepares the database, and collects static files on first creation.
+
+The application source is mounted into the development container. Django and
+Gulp run from that editable source, while PostgreSQL and Memcached run as
+separate Compose services. Start the Django development server in the
+container's terminal:
+
+```bash
+pipenv run python manage.py runserver 0.0.0.0:8000
+```
+
+Build frontend assets with `gulp build`. To watch for changes and use
+BrowserSync, start Django as above and run `gulp dev` in a second terminal.
+Create a local administrator with
+`pipenv run python manage.py createsuperuser`.
+
+This source-mounted workflow is recommended over developing in the production
+containers: the production Compose setup runs Gunicorn behind Nginx and uses
+prebuilt assets, whereas the development container supports live code edits,
+debugging, and the development dependencies. The separate production
+`docker-compose.yml` remains unchanged.
+
 
 Installation
 -------------
 1. Install required packages:
    ```bash
    $ sudo apt-get update
-   $ sudo apt-get install software-properties-common python3.6 python3.6-venv python3.6-dev python3-pip apache2 libapache2-mod-wsgi-py3 libmysqlclient-dev
+   $ sudo apt-get install software-properties-common python3.14 python3.14-venv python3.14-dev python3-pip apache2 libapache2-mod-wsgi-py3 libpq-dev
    $ sudo apt-get install libjpeg62 libjpeg62-dev zlib1g-dev memcached
    ```
 2. Copy the source code to the deployment server. Or clone with `git clone https://github.com/gafderks/dbase.git`
@@ -79,5 +108,3 @@ Roadmap
 - [ ] Admin functionality for converting a Material into a MaterialAlias
 
 ##### Won't have  
-
-

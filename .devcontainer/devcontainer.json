@@ -1,0 +1,36 @@
+{
+  "name": "DBASE",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/dbase",
+  "shutdownAction": "stopCompose",
+  "updateRemoteUserUID": true,
+  "forwardPorts": [8000, 3000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Django development server",
+      "onAutoForward": "openBrowser"
+    },
+    "3000": {
+      "label": "Gulp BrowserSync"
+    }
+  },
+  "postCreateCommand": "pipenv install --dev --deploy && npm ci && gulp build && pipenv run python manage.py migrate && pipenv run python manage.py collectstatic --noinput",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.black-formatter",
+        "dbaeumer.vscode-eslint"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/workspaces/dbase/.venv/bin/python",
+        "editor.formatOnSave": true,
+        "[python]": {
+          "editor.defaultFormatter": "ms-python.black-formatter"
+        }
+      }
+    }
+  }
+}
