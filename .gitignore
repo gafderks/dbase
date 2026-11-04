@@ -164,6 +164,7 @@ db.sqlite3.test
 venv-37
 venv*
 venv
+.venv/
 
 .sass-cache/
 *.css.map
