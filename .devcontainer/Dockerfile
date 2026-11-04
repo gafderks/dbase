@@ -10,6 +10,7 @@ RUN apt-get update \
         gettext \
         git \
         gnupg \
+        openssh-client \
         libjpeg62-turbo-dev \
         libpq-dev \
         zlib1g-dev \
