@@ -167,10 +167,26 @@ class EventViewPage(object):
 
         return booking_id
 
+    def wait_until_modal_is_open(self, modal):
+        """Bootstrap ignores closing a modal while it is still being opened."""
+        self.test.wait_for(
+            lambda: self.test.assertTrue(
+                self.test.browser.execute_script(
+                    "const [modal] = arguments;"
+                    "return modal.classList.contains('show')"
+                    " && !modal.getAnimations({subtree: true}).length;",
+                    modal,
+                ),
+                "the modal was not opened",
+            )
+        )
+
     def delete_booking(self, booking_id, cancel=False):
         # Find the booking on the page
-        booking = self.test.browser.find_element(
-            By.CSS_SELECTOR, f'.booking[data-id="{booking_id}"]'
+        booking = self.test.wait_for(
+            lambda: self.test.browser.find_element(
+                By.CSS_SELECTOR, f'.booking[data-id="{booking_id}"]'
+            )
         )
         booking_name = booking.find_element(By.CSS_SELECTOR, ".booking-name").text
 
@@ -192,6 +208,8 @@ class EventViewPage(object):
                 "the name of the booking should be part of the confirmation message",
             )
         )
+
+        self.wait_until_modal_is_open(delete_confirmation)
 
         if cancel:
             # Click the cancel button

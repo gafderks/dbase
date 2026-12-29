@@ -231,7 +231,9 @@ class GameViewPage(EventViewPage):
 
     def delete_game(self, game_id, cancel=False):
         # Find the game on the page
-        game_card = self.test.browser.find_element(By.ID, f"game{game_id}")
+        game_card = self.test.wait_for(
+            lambda: self.test.browser.find_element(By.ID, f"game{game_id}")
+        )
         game_name = game_card.find_element(By.CSS_SELECTOR, ".game-name").text
 
         num_games_before = self.get_number_of_games()
@@ -250,6 +252,8 @@ class GameViewPage(EventViewPage):
                 "the name of the game should be part of the confirmation message",
             )
         )
+
+        self.wait_until_modal_is_open(delete_confirmation)
 
         if cancel:
             # Click the cancel button

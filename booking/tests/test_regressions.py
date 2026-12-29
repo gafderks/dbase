@@ -18,6 +18,7 @@ from booking.models.list_view_filter import ListView
 from booking.tests.factories import BookingFactory, EventFactory, GameFactory
 from booking.tests.factories import MaterialAliasFactory, MaterialFactory
 from booking.tests.factories.list_view_filter import ListViewFilterFactory
+from tests.utils import english
 from users.models import Group
 from users.models.user import get_sentinel_user
 from users.tests.factories import GroupFactory, RoleFactory
@@ -299,6 +300,7 @@ class CatalogTest(TestCase):
     def setUp(self):
         self.client.force_login(UserFactory())
 
+    @english
     def test_lendable_stock_text(self):
         for stock, verb in [("0.50", "is"), ("1.00", "is"), ("1.50", "are")]:
             with self.subTest(stock=stock):
@@ -307,7 +309,6 @@ class CatalogTest(TestCase):
                 )
                 response = self.client.get(
                     reverse("catalog:material", args=[material.pk]),
-                    headers={"Accept-Language": "en"},
                 )
                 self.assertRegex(
                     response.content.decode(), rf"\(of which [^)]* {verb} lendable\)"
