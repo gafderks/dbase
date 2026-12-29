@@ -91,7 +91,8 @@ def get_sentinel_user(group=None):
     :return: User Sentinel user
     """
     return get_user_model().objects.get_or_create(
-        group=group, email=f"deleted_user@{group}", first_name=_("Deleted user")
+        email=f"deleted_user@{group}",
+        defaults={"group": group, "first_name": _("Deleted user")},
     )[0]
 
 

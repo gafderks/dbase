@@ -10,6 +10,7 @@ from crispy_forms.utils import render_crispy_form
 from django.test import TestCase
 from django.urls import reverse
 from django.utils.timezone import now
+from django.utils.translation import override
 from openpyxl import load_workbook
 
 from booking.forms import BookingForm, GameForm
@@ -19,6 +20,7 @@ from booking.tests.factories import BookingFactory, EventFactory, GameFactory
 from booking.tests.factories import MaterialAliasFactory, MaterialFactory
 from booking.tests.factories.list_view_filter import ListViewFilterFactory
 from users.models import Group
+from users.models.user import get_sentinel_user
 from users.tests.factories import GroupFactory, RoleFactory
 from users.tests.factories import SuperUserFactory, UserFactory
 
@@ -255,6 +257,12 @@ class ExcelExportTest(TestCase):
 
 
 class PageTest(TestCase):
+    def test_group_button_is_closed_without_permission(self):
+        self.client.force_login(UserFactory())
+        response = self.client.get(EventFactory().get_absolute_url())
+        self.assertContains(
+            response, '<button class="btn btn-outline-secondary"\n', html=False
+        )
 
     def test_logout(self):
         self.client.force_login(UserFactory())
@@ -262,6 +270,22 @@ class PageTest(TestCase):
         self.assertContains(response, 'method="post" action="/users/logout/"')
         self.client.post("/users/logout/")
         self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_sentinel_user_is_reused_in_other_language(self):
+        user = UserFactory()
+        with override("nl"):
+            sentinel = get_sentinel_user(user.group)
+        with override("en"):
+            self.assertEqual(get_sentinel_user(user.group), sentinel)
+
+    def test_link_for_custom_material_is_encoded(self):
+        user = SuperUserFactory()
+        booking = BookingFactory(
+            game=GameFactory(creator=user), material=None, custom_material="Rope & tape"
+        )
+        self.client.force_login(user)
+        response = self.client.get(booking.game.event.get_absolute_url())
+        self.assertContains(response, "?name=Rope%20%26%20tape")
 
     def test_camera_page_shows_current_event(self):
         event = EventFactory()
