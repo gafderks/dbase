@@ -77,10 +77,13 @@
                 </a>
               </li>
               <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% translate "Logout" %}">
-                <a class="nav-link" href="{% url 'users:logout' %}">
-                  <i class="fa-solid fa-right-from-bracket fa-fw"></i>
-                  <span class="d-inline d-sm-none d-xl-inline">{% translate "Logout" %}</span>
-                </a>
+                <form method="post" action="{% url 'users:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="nav-link" id="logout">
+                    <i class="fa-solid fa-right-from-bracket fa-fw"></i>
+                    <span class="d-inline d-sm-none d-xl-inline">{% translate "Logout" %}</span>
+                  </button>
+                </form>
               </li>
               {% if user.is_staff %}
                 <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% translate "Admin" %}">

@@ -68,7 +68,7 @@ class FunctionalTest(StaticLiveServerTestCase):
 
     @wait
     def wait_to_be_logged_in(self, user_label):
-        self.browser.find_element(By.CSS_SELECTOR, '[href="/users/logout/"]')
+        self.browser.find_element(By.CSS_SELECTOR, "#logout")
         navbar = self.browser.find_element(By.CSS_SELECTOR, ".navbar")
         self.assertIn(user_label, navbar.get_attribute("innerHTML"))
 

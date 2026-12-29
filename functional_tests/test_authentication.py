@@ -104,3 +104,19 @@ class SimpleUserBookingTest(FunctionalTest):
             self.user_bob.group.name,
             self.browser.find_element(By.ID, "groupSelector").text,
         )
+
+    def test_can_logout_user(self):
+        # Bob is logged in
+        self.create_pre_authenticated_session(self.user_bob)
+        self.browser.get(self.live_server_url)
+        self.wait_to_be_logged_in(self.user_bob.first_name)
+
+        # He logs out
+        self.browser.find_element(By.ID, "logout").click()
+        self.wait_for(
+            lambda: self.assertFalse(self.browser.find_elements(By.ID, "logout"))
+        )
+
+        # The DBase asks him to log in again
+        self.browser.get(self.live_server_url)
+        self.assertIn("/users/login/?next=/", self.browser.current_url)

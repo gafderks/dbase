@@ -94,3 +94,13 @@ class RequestTest(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 405)
         self.assertTrue(Booking.objects.filter(pk=booking.pk).exists())
         self.assertTrue(Game.objects.filter(pk=booking.game.pk).exists())
+
+
+class PageTest(TestCase):
+
+    def test_logout(self):
+        self.client.force_login(UserFactory())
+        response = self.client.get(EventFactory().get_absolute_url())
+        self.assertContains(response, 'method="post" action="/users/logout/"')
+        self.client.post("/users/logout/")
+        self.assertNotIn("_auth_user_id", self.client.session)
