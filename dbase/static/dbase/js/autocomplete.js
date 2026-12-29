@@ -25,6 +25,9 @@ export const materialaliasEngine = new Bloodhound({
   },
 });
 
+// Escapes text for use in the HTML of the suggestions
+const escape = text => $('<div>').text(text).html();
+
 export default class Autocomplete {
 
   constructor($elem) {
@@ -101,9 +104,9 @@ export default class Autocomplete {
             return `<div class="clearfix">
                         ${imgHtml}
                         <div class="tt-suggestion-text">
-                            <div class="tt-suggestion-name" data-id="${e.id}">${e.name}</div>
+                            <div class="tt-suggestion-name" data-id="${e.id}">${escape(e.name)}</div>
                             <div class="clearfix">
-                                <div class="tt-suggestion-category">${(e.categories.length > 0 ? e.categories[0] : '')}</div>
+                                <div class="tt-suggestion-category">${(e.categories.length > 0 ? escape(e.categories[0]) : '')}</div>
                                 ${(e.gm === true ? '<div class="tt-suggestion-gm">GM</div>' : '')}
                             </div>
                         </div>
@@ -115,7 +118,7 @@ export default class Autocomplete {
                 $(`<div class="clearfix tt-suggestion tt-selectable">
                       <div class="tt-suggestion-name">${this._$elem.data('notfoundtext')}</div>
                       <div class="clearfix">
-                          <div class="tt-suggestion-category">${this._$elem.data('addcustomtext').replace('{}', e.query)}</div>
+                          <div class="tt-suggestion-category">${this._$elem.data('addcustomtext').replace('{}', () => escape(e.query))}</div>
                       </div>
                     </div>`);
               $empty.on('click', () => {
@@ -150,10 +153,10 @@ export default class Autocomplete {
             return `<div class="clearfix">
                         ${imgHtml}
                         <div class="tt-suggestion-text">
-                            <div class="tt-suggestion-name" data-id="${e.material.id}">${e.name}</div>
-                            <div class="tt-suggestion-alias">${e.material.name}</div>
+                            <div class="tt-suggestion-name" data-id="${e.material.id}">${escape(e.name)}</div>
+                            <div class="tt-suggestion-alias">${escape(e.material.name)}</div>
                             <div class="clearfix">
-                                <div class="tt-suggestion-category">${(e.material.categories.length > 0 ? e.material.categories[0] : '')}</div>
+                                <div class="tt-suggestion-category">${(e.material.categories.length > 0 ? escape(e.material.categories[0]) : '')}</div>
                                 ${(e.material.gm === true ? '<div class="tt-suggestion-gm">GM</div>' : '')}
                             </div>
                         </div>
