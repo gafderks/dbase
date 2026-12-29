@@ -3,6 +3,8 @@ import 'dbase/app';
 import $ from 'jquery';
 
 import 'dbase/ajax_csrf';
+import 'dbase/autocomplete';
+import 'catalog/catalog-modal';
 
 (function() {
   // The width and height of the captured photo. We will set the
@@ -99,7 +101,8 @@ import 'dbase/ajax_csrf';
     currentMaterial = materials[0];
 
     function nextMaterial() {
-      setMaterial(materials[currentMaterial.idx + 1]);
+      // Start over after the last material
+      setMaterial(materials[(currentMaterial.idx + 1) % materials.length]);
       showCamera();
     }
 

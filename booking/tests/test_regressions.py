@@ -1,5 +1,6 @@
 """Tests for bugs that were found and fixed."""
 
+import base64
 import csv
 import io
 from datetime import timedelta
@@ -115,6 +116,16 @@ class RequestTest(TestCase):
         rows = list(csv.DictReader(io.StringIO(response.content.decode())))
         self.assertIn("Rope &lt;b&gt;&amp; tape", rows[0]["post_content"])
 
+    def test_camera_upload_adds_image(self):
+        material = MaterialFactory(images=[])
+        image = base64.b64encode(b"image").decode()
+        response = self.client.post(
+            reverse("camera:update_image"),
+            {"material": material.pk, "image": f"data:image/png;base64,{image}"},
+        )
+        self.assertEqual(response.json(), {"status": "success"})
+        self.assertEqual(material.images.count(), 1)
+
 
 class StaleDataTest(TestCase):
     """Changes need to be visible without restarting the application."""
@@ -206,3 +217,10 @@ class PageTest(TestCase):
         self.assertContains(response, 'method="post" action="/users/logout/"')
         self.client.post("/users/logout/")
         self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_camera_page_shows_current_event(self):
+        event = EventFactory()
+        MaterialFactory()
+        self.client.force_login(SuperUserFactory())
+        response = self.client.get(reverse("camera:index"))
+        self.assertContains(response, event.name)
