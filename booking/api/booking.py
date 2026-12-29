@@ -5,12 +5,14 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.template.context_processors import csrf
 from django.template.loader import render_to_string
+from django.views.decorators.http import require_POST
 from rules.contrib.views import permission_required, objectgetter
 
 from booking.forms import BookingForm
 from booking.models import Booking
 
 
+@require_POST
 @permission_required("booking.change_booking", fn=objectgetter(Booking, "booking_id"))
 def delete_booking(request, booking_id):
     booking = get_object_or_404(Booking, pk=booking_id)
@@ -33,6 +35,9 @@ def edit_booking(request, booking_id=None):
     """
     if booking_id:
         booking = get_object_or_404(Booking, pk=booking_id)
+        # The form changes the booking, so first check the original booking
+        if not request.user.has_perm("booking.change_booking", booking):
+            raise PermissionDenied("User may not edit booking")
     else:
         booking = Booking(requester=request.user)
 
