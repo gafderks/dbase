@@ -1,4 +1,5 @@
 from django.http import HttpResponse
+from django.utils.http import content_disposition_header
 from django.utils.translation import gettext as _
 from django.utils.timezone import now
 from openpyxl import Workbook
@@ -17,8 +18,9 @@ class EventExcelView(EventListView):
         response = HttpResponse(
             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
-        response["Content-Disposition"] = (
-            "attachment; filename={bookings} {event} ({group}) - {downloaded} {date}.xlsx".format(
+        response["Content-Disposition"] = content_disposition_header(
+            True,
+            "{bookings} {event} ({group}) - {downloaded} {date}.xlsx".format(
                 bookings=_("Material bookings"),
                 event=context["current_event"].name,
                 group=(
@@ -28,7 +30,7 @@ class EventExcelView(EventListView):
                 ),
                 downloaded=_("downloaded on"),
                 date=now().strftime("%Y-%m-%d"),
-            )
+            ),
         )
 
         workbook = Workbook()
@@ -82,7 +84,7 @@ class EventExcelView(EventListView):
                             str(PartOfDay.name_from_code(part_of_day)),  # 2
                             (
                                 float(booking.amount)
-                                if booking.amount.isnumeric()
+                                if booking.amount.isdecimal()
                                 else booking.amount
                             ),  # 3
                             str(booking),  # 4
@@ -102,6 +104,9 @@ class EventExcelView(EventListView):
                         for col_num, cell_value in enumerate(row, 1):
                             cell = worksheet.cell(row=row_num, column=col_num)
                             cell.value = cell_value
+                            if cell.data_type == "f":
+                                # Text from users should not be used as a formula
+                                cell.data_type = "s"
                             cell.alignment = wrapped_alignment
                             if col_num == 1:
                                 cell.number_format = "dddd"

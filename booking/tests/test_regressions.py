@@ -1,14 +1,18 @@
 """Tests for bugs that were found and fixed."""
 
+import csv
+import io
 from datetime import timedelta
 
 from django.test import TestCase
 from django.urls import reverse
 from django.utils.timezone import now
+from openpyxl import load_workbook
 
 from booking.models import Booking, Event, Game, PartOfDay
 from booking.models.list_view_filter import ListView
 from booking.tests.factories import BookingFactory, EventFactory, GameFactory
+from booking.tests.factories import MaterialAliasFactory, MaterialFactory
 from booking.tests.factories.list_view_filter import ListViewFilterFactory
 from users.models import Group
 from users.tests.factories import GroupFactory, RoleFactory
@@ -99,6 +103,18 @@ class RequestTest(TestCase):
         self.assertTrue(Booking.objects.filter(pk=booking.pk).exists())
         self.assertTrue(Game.objects.filter(pk=booking.game.pk).exists())
 
+    def test_woocommerce_export_without_materials(self):
+        response = self.client.get("/booking/api/material?format=woocommerce")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b"sku,"))
+
+    def test_woocommerce_export_escapes_text(self):
+        material = MaterialFactory()
+        MaterialAliasFactory(material=material, name="Rope <b>& tape")
+        response = self.client.get("/booking/api/material?format=woocommerce")
+        rows = list(csv.DictReader(io.StringIO(response.content.decode())))
+        self.assertIn("Rope &lt;b&gt;&amp; tape", rows[0]["post_content"])
+
 
 class StaleDataTest(TestCase):
     """Changes need to be visible without restarting the application."""
@@ -149,6 +165,37 @@ class EditableEventTest(TestCase):
             privileged_booking_end=now() + timedelta(days=1),
         )
         self.check(event, "book_on_privileged_events")
+
+
+class ExcelExportTest(TestCase):
+    def export(self, **kwargs):
+        user = SuperUserFactory()
+        booking = BookingFactory(game=GameFactory(creator=user), **kwargs)
+        self.client.force_login(user)
+        response = self.client.get(
+            reverse(
+                "booking:api:excel_event",
+                args=[booking.game.event.slug, booking.game.group.slug],
+            )
+        )
+        self.assertEqual(response.status_code, 200)
+        return response, load_workbook(io.BytesIO(response.content)).active
+
+    def test_fraction_as_amount(self):
+        _, sheet = self.export(amount="½")
+        self.assertEqual(sheet["C2"].value, "½")
+
+    def test_number_as_amount(self):
+        _, sheet = self.export(amount="12")
+        self.assertEqual(sheet["C2"].value, 12)
+
+    def test_comment_is_not_a_formula(self):
+        _, sheet = self.export(comment="=1+1")
+        self.assertEqual(sheet["L2"].data_type, "s")
+
+    def test_filename_is_quoted(self):
+        response, _ = self.export()
+        self.assertRegex(response["Content-Disposition"], r'filename="[^"]+\.xlsx"|\*=')
 
 
 class PageTest(TestCase):
