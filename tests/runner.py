@@ -18,6 +18,12 @@ class TempMediaMixin:
         self._temp_media = tempfile.mkdtemp()
         self._temporary_settings = override_settings(
             MEDIA_ROOT=self._temp_media,
+            # A shared cache would mix up the thumbnails of tests that run in parallel
+            CACHES={
+                "default": {
+                    "BACKEND": "django.core.cache.backends.dummy.DummyCache",
+                }
+            },
             STORAGES={
                 **settings.STORAGES,
                 "default": {
