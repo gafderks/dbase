@@ -1,6 +1,7 @@
 import $ from 'jquery';
 import { Modal } from 'bootstrap';
 
+import './jquery-compat';
 import Bloodhound from 'corejs-typeahead/dist/bloodhound.js';
 import 'corejs-typeahead/dist/typeahead.jquery.js';
 
@@ -60,7 +61,8 @@ export default class Autocomplete {
   }
 
   openModal(target) {
-    Modal.getOrCreateInstance($(target).get(0)).show(this._$elem.get(0));
+    // The modal reads the catalogUrl from the item
+    Modal.getOrCreateInstance($(target).get(0)).show(this.selectedItem);
   }
 
   reset() {
