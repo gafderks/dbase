@@ -220,6 +220,9 @@ SHOP_PRODUCT_URL_FORMAT = env("SHOP_PRODUCT_URL_FORMAT")
 # Token for access to the material API without logging in. Empty disables the token.
 MATERIAL_API_TOKEN = env("MATERIAL_API_TOKEN")
 
+# Limits the currencies for rates
+CURRENCIES = ("EUR",)
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
