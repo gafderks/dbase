@@ -8,10 +8,14 @@ from django.test import TestCase, override_settings
 
 from booking.models import Material
 from booking.tests.factories import MaterialFactory, CategoryFactory
+from users.tests.factories import UserFactory
 
 
 @override_settings(SHOP_SKU_OFFSET=2000)
 class WooCommerceFormatTest(TestCase):
+    def setUp(self):
+        self.client.force_login(UserFactory())
+
     def check_images(self, field, material):
         """
         Runs assertions on the images field for a material.
@@ -154,6 +158,9 @@ class WooCommerceFormatTest(TestCase):
 
 
 class JSONFormatTest(TestCase):
+    def setUp(self):
+        self.client.force_login(UserFactory())
+
     def test_json_format(self):
         materials = MaterialFactory.create_batch(10)
         response = self.client.get("/booking/api/material?format=json")
@@ -181,3 +188,37 @@ class JSONFormatTest(TestCase):
                     "testserver" in image_url, "url does not contain domain"
                 )
             self.assertEqual(item["catalogUrl"], f"/catalog/{material.pk}/modal")
+
+
+class AccessTest(TestCase):
+    URLS = ["/booking/api/material", "/booking/api/materialalias"]
+
+    def assertStatus(self, status_code, query="", **kwargs):
+        for url in self.URLS:
+            with self.subTest(url=url):
+                response = self.client.get(url + query, **kwargs)
+                self.assertEqual(response.status_code, status_code)
+
+    def test_anonymous_is_denied(self):
+        self.assertStatus(403)
+
+    def test_user_is_allowed(self):
+        self.client.force_login(UserFactory())
+        self.assertStatus(200)
+
+    @override_settings(MATERIAL_API_TOKEN="secret")
+    def test_token_is_allowed(self):
+        self.assertStatus(200, "?token=secret")
+        self.assertStatus(200, headers={"Authorization": "Bearer secret"})
+
+    @override_settings(MATERIAL_API_TOKEN="secret")
+    def test_wrong_token_is_denied(self):
+        self.assertStatus(403)
+        self.assertStatus(403, "?token=wrong")
+        self.assertStatus(403, headers={"Authorization": "Bearer wrong"})
+        self.assertStatus(403, headers={"Authorization": "Basic secret"})
+
+    @override_settings(MATERIAL_API_TOKEN="")
+    def test_empty_token_is_denied(self):
+        self.assertStatus(403, "?token=")
+        self.assertStatus(403, headers={"Authorization": "Bearer "})

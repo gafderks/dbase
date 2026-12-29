@@ -80,6 +80,17 @@ Installation
    `/etc/apache2/sites-available/example.com.conf` and completing the variables at the top. Preferably setup SSL with 
    e.g. LetsEncrypt.
 
+Material API
+------------
+`/booking/api/material` and `/booking/api/materialalias` are available for logged in
+users. To give access to an external system, such as a webshop, set `MATERIAL_API_TOKEN`
+in `.env` and supply it in one of these ways:
+
+- header: `Authorization: Bearer <token>`
+- URL: `/booking/api/material?format=woocommerce&token=<token>`
+
+Prefer the header, as URLs may end up in log files.
+
 Material descriptions
 ---------------------
 Descriptions are sanitized when they are displayed or exported; the database keeps the

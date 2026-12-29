@@ -28,6 +28,7 @@ env = environ.Env(
     ADMINS=(list, []),
     SHOP_SKU_OFFSET=(int, 2000),
     SHOP_PRODUCT_URL_FORMAT=(str, None),
+    MATERIAL_API_TOKEN=(str, ""),
     CSRF_TRUSTED_ORIGINS=(list, []),
 )
 environ.Env.read_env(env_file=str(BASE_DIR / ".env"))
@@ -215,6 +216,9 @@ TEST_RUNNER = "tests.runner.CustomTestSuitRunner"
 
 SHOP_SKU_OFFSET = env("SHOP_SKU_OFFSET")
 SHOP_PRODUCT_URL_FORMAT = env("SHOP_PRODUCT_URL_FORMAT")
+
+# Token for access to the material API without logging in. Empty disables the token.
+MATERIAL_API_TOKEN = env("MATERIAL_API_TOKEN")
 
 LOGGING = {
     "version": 1,
