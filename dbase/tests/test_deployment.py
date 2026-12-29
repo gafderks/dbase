@@ -68,3 +68,8 @@ class FilesTest(SimpleTestCase):
         response = self.client.get(staticfiles_storage.url("dbase/js/app.min.js"))
         self.assertEqual(response.status_code, 200)
         self.assertIn("immutable", response["Cache-Control"])
+
+
+class TestIsolationTest(SimpleTestCase):
+    def test_uploaded_files_are_not_used(self):
+        self.assertNotIn(settings.BASE_DIR, Path(settings.MEDIA_ROOT).parents)

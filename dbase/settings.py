@@ -8,7 +8,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/dev/ref/settings/
 """
 
+import atexit
 import logging
+import shutil
+import sys
+import tempfile
 from pathlib import Path
 
 import environ
@@ -237,8 +241,6 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = env("DATA_UPLOAD_MAX_MEMORY_SIZE")
 
 INTERNAL_IPS = ["127.0.0.1", "localhost"]
 
-TEST_RUNNER = "tests.runner.CustomTestSuitRunner"
-
 SHOP_SKU_OFFSET = env("SHOP_SKU_OFFSET")
 SHOP_PRODUCT_URL_FORMAT = env("SHOP_PRODUCT_URL_FORMAT")
 
@@ -272,6 +274,17 @@ LOGGING = {
         }
     },
 }
+
+# These are settings instead of part of a test runner, because editors such as VS Code use
+# their own test runner.
+if sys.argv[1:2] == ["test"]:
+    # Tests may not change the uploaded files
+    MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="dbase-test-media-"))
+    atexit.register(shutil.rmtree, MEDIA_ROOT, ignore_errors=True)
+    # A shared cache would mix up the thumbnails of tests that run in parallel
+    CACHES["default"] = {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}
+    # Prevents reading all static files again for every test client
+    WHITENOISE_AUTOREFRESH = True
 
 # Setup logging for Sorl thumbnails
 # according to https://sorl-thumbnail.readthedocs.io/en/latest/logging.html
