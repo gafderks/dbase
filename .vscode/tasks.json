@@ -57,6 +57,27 @@
       "problemMatcher": []
     },
     {
+      "label": "Demo: create data",
+      "detail": "Creates the demo data if it does not exist yet",
+      "type": "shell",
+      "command": "./demo.sh setup",
+      "problemMatcher": []
+    },
+    {
+      "label": "Demo: reset data",
+      "detail": "Deletes everything in the folder demo and creates new demo data",
+      "type": "shell",
+      "command": "./demo.sh reset",
+      "problemMatcher": []
+    },
+    {
+      "label": "Demo: prepare",
+      "dependsOn": ["Demo: create data", "Frontend: watch"],
+      "dependsOrder": "sequence",
+      "hide": true,
+      "problemMatcher": []
+    },
+    {
       "label": "DBase: first-time setup",
       "detail": "Migrates, creates groups and roles, compiles translations and asks for a superuser",
       "dependsOn": [

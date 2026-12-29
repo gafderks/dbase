@@ -78,6 +78,30 @@ debugging, and the development dependencies. The separate production
 `docker-compose.yml` remains unchanged.
 
 
+Demo data
+---------
+To try out the application with realistic fake data, start **DBase: run with demo data**
+in the **Run and Debug** panel of VS Code, or run `./demo.sh` in a terminal. Then open
+<http://localhost:8001>. The first start takes a bit longer, because it creates the data.
+
+The password of all users is `demo`:
+
+| User | Role |
+|---|---|
+| `beheer@example.com` | Superuser, can also open the admin |
+| `materiaal@example.com` | MB, sees the bookings of all groups |
+| `lotte@example.com` | Leader of Groep 5-6 |
+| `fleur@example.com`, `daan@example.com` | Leaders of the same group, Groep 3-4 |
+| `nieuw@example.com` | Not in a group yet |
+
+There is a leader for each of the other groups as well, see
+`booking/management/demo_data.py`. There are events with every booking status.
+
+The demo has its own database and uploaded files in the folder `demo`. To start over, run
+the task **Demo: reset data** or `./demo.sh reset`. Also do this if the data is a few weeks
+old, as the dates of the events are relative to the day on which the data was created.
+
+
 Installation
 -------------
 1. Install required packages:

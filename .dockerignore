@@ -16,6 +16,8 @@ eslint.config.js
 .gitignore
 docker-compose.yml
 *.sqlite3
+demo/
+demo.sh
 Dockerfile
 deploy/
 .editorconfig

@@ -30,6 +30,24 @@
       "presentation": { "group": "1-run", "order": 2 }
     },
     {
+      "name": "DBase: run with demo data",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "0.0.0.0:8001"],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {
+        "DEBUG": "on",
+        "DATABASE_URL": "sqlite:///${workspaceFolder}/demo/db.sqlite3",
+        "MEDIA_ROOT": "${workspaceFolder}/demo/media",
+        "EMAIL_URL": "consolemail://",
+        "ALLOWED_HOSTS": "localhost,127.0.0.1,[::1]"
+      },
+      "preLaunchTask": "Demo: prepare",
+      "presentation": { "group": "1-run", "order": 3 }
+    },
+    {
       "name": "Tests: all unit tests",
       "type": "debugpy",
       "request": "launch",
