@@ -49,8 +49,14 @@ assets, prepares the database, and collects static files on first creation.
 
 The application source is mounted into the development container. Django and
 the frontend build run from that editable source, while PostgreSQL and Memcached run as
-separate Compose services. Start the Django development server in the
-container's terminal:
+separate Compose services.
+
+In VS Code, run the task **DBase: first-time setup** once (**Tasks: Run Task** in the
+Command Palette). After that, press F5 to start **DBase: run**. This also rebuilds the
+frontend on every change and stops at breakpoints. There are configurations for the tests
+as well.
+
+Without VS Code, start the Django development server in the container's terminal:
 
 ```bash
 pipenv run python manage.py runserver 0.0.0.0:8000

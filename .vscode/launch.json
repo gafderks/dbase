@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "DBase: run",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "0.0.0.0:8000"],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": { "DEBUG": "on" },
+      "preLaunchTask": "Frontend: watch",
+      "presentation": { "group": "1-run", "order": 1 }
+    },
+    {
+      "name": "DBase: run with debug toolbar",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "0.0.0.0:8000"],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": { "DEBUG": "on", "DEBUG_TOOLBAR": "on" },
+      "preLaunchTask": "Frontend: watch",
+      "presentation": { "group": "1-run", "order": 2 }
+    },
+    {
+      "name": "Tests: all unit tests",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["test", "--exclude-tag=functional", "--noinput"],
+      "django": true,
+      "console": "integratedTerminal",
+      "presentation": { "group": "2-tests", "order": 1 }
+    },
+    {
+      "name": "Tests: current file",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["test", "${fileDirname}", "--pattern=${fileBasename}", "--noinput"],
+      "django": true,
+      "console": "integratedTerminal",
+      "presentation": { "group": "2-tests", "order": 2 }
+    }
+  ]
+}

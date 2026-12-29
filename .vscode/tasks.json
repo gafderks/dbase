@@ -1,0 +1,72 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Frontend: watch",
+      "detail": "Rebuilds the scripts and styles on every change",
+      "type": "shell",
+      "command": "npm run watch",
+      "isBackground": true,
+      "runOptions": { "instanceLimit": 1 },
+      "presentation": { "reveal": "silent", "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "esbuild",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": [
+          { "regexp": "^\\S+ \\[(ERROR|WARNING)\\] (.+)$", "severity": 1, "message": 2 },
+          { "regexp": "^$" },
+          { "regexp": "^\\s+(\\S+):(\\d+):(\\d+):$", "file": 1, "line": 2, "column": 3 }
+        ],
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^\\[watch\\] build started",
+          "endsPattern": "^\\[watch\\] build finished"
+        }
+      }
+    },
+    {
+      "label": "Frontend: build",
+      "type": "shell",
+      "command": "npm run build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Database: migrate",
+      "type": "shell",
+      "command": "pipenv run python manage.py migrate",
+      "problemMatcher": []
+    },
+    {
+      "label": "Database: create example groups and roles",
+      "type": "shell",
+      "command": "pipenv run python manage.py creategroups",
+      "problemMatcher": []
+    },
+    {
+      "label": "Database: create superuser",
+      "type": "shell",
+      "command": "pipenv run python manage.py createsuperuser",
+      "presentation": { "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Translations: compile",
+      "type": "shell",
+      "command": "pipenv run python manage.py compilemessages --ignore .venv --ignore node_modules",
+      "problemMatcher": []
+    },
+    {
+      "label": "DBase: first-time setup",
+      "detail": "Migrates, creates groups and roles, compiles translations and asks for a superuser",
+      "dependsOn": [
+        "Database: migrate",
+        "Database: create example groups and roles",
+        "Translations: compile",
+        "Database: create superuser"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    }
+  ]
+}
