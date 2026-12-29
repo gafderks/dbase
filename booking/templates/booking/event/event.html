@@ -101,9 +101,9 @@
         </div>
         <div class="btn-group" role="group" aria-label="{% trans "Group" %}" id="groupSelector">
           <div class="dropdown">
-            <button class="btn btn-outline-secondary {% if perms.booking.view_others_groups_bookings %}dropdown-toggle"
-                    type="button" id="dropdownMenuButton" data-bs-toggle="dropdown"
-                    aria-haspopup="true" aria-expanded="false{% endif %}">
+            <button class="btn btn-outline-secondary{% if perms.booking.view_others_groups_bookings %} dropdown-toggle{% endif %}"
+                    type="button" id="dropdownMenuButton"
+                    {% if perms.booking.view_others_groups_bookings %}data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"{% endif %}>
               {% if current_group %}
                 {{ current_group.name }}
               {% else %}
