@@ -13,6 +13,8 @@ from pathlib import Path
 
 import environ
 
+from dbase.mail import mailers_from_config
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent
 
@@ -169,9 +171,11 @@ if DEBUG or env("CI"):
         }
     }
 
-ADMINS = [tuple(x.split(":")) for x in env("ADMINS")]
-EMAIL_CONFIG = env.email_url("EMAIL_URL", default="smtp://user@:password@localhost:25")
-vars().update(EMAIL_CONFIG)
+# The names in ADMINS are only for readability of the configuration
+ADMINS = [x.split(":")[-1] for x in env("ADMINS")]
+MAILERS = mailers_from_config(
+    env.email_url("EMAIL_URL", default="smtp://user@:password@localhost:25")
+)
 SERVER_EMAIL = env("SERVER_EMAIL", default="system@{}".format(ALLOWED_HOSTS[0]))
 
 # Static files (CSS, JavaScript, Images)
