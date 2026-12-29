@@ -3,13 +3,16 @@
 import base64
 import csv
 import io
+import re
 from datetime import timedelta
 
+from crispy_forms.utils import render_crispy_form
 from django.test import TestCase
 from django.urls import reverse
 from django.utils.timezone import now
 from openpyxl import load_workbook
 
+from booking.forms import BookingForm, GameForm
 from booking.models import Booking, Event, Game, PartOfDay
 from booking.models.list_view_filter import ListView
 from booking.tests.factories import BookingFactory, EventFactory, GameFactory
@@ -104,6 +107,10 @@ class RequestTest(TestCase):
         self.assertTrue(Booking.objects.filter(pk=booking.pk).exists())
         self.assertTrue(Game.objects.filter(pk=booking.game.pk).exists())
 
+    def test_incomplete_game_is_refused(self):
+        response = self.client.post(reverse("booking:api:new_game"), {"name": "Game"})
+        self.assertFalse(response.json()["success"])
+
     def test_woocommerce_export_without_materials(self):
         response = self.client.get("/booking/api/material?format=woocommerce")
         self.assertEqual(response.status_code, 200)
@@ -125,6 +132,44 @@ class RequestTest(TestCase):
         )
         self.assertEqual(response.json(), {"status": "success"})
         self.assertEqual(material.images.count(), 1)
+
+
+class RejectedFormTest(TestCase):
+    """A page has several of these forms, so rejected forms need their own ids."""
+
+    def get_ids(self, url_name, data):
+        response = self.client.post(reverse(url_name), data).json()
+        self.assertFalse(response["success"])
+        ids = re.findall(r' id="([^"]+)"', response["form_html"])
+        self.assertTrue(ids)
+        return set(ids)
+
+    def test_ids_are_unique(self):
+        self.client.force_login(SuperUserFactory())
+        for url_name in ["booking:api:new_game", "booking:api:new_booking"]:
+            with self.subTest(url_name=url_name):
+                first = self.get_ids(url_name, {"comment": "x", "name": " "})
+                second = self.get_ids(url_name, {"comment": "x", "name": " "})
+                self.assertEqual(first & second, set())
+
+
+class FormStyleTest(TestCase):
+    """Without these classes the fields overlap each other."""
+
+    def test_fields_have_bootstrap_classes(self):
+        booking_html = render_crispy_form(BookingForm())
+        game_html = render_crispy_form(GameForm())
+        for html, name, css_class in [
+            (booking_html, "amount", "form-control"),
+            (booking_html, "comment", "form-control"),
+            (game_html, "name", "form-control"),
+            (game_html, "part_of_day", "form-select"),
+        ]:
+            with self.subTest(name=name):
+                tag = re.search(rf'<(?:input|select)[^>]* name="{name}"[^>]*>', html)
+                if tag is None:
+                    tag = re.search(rf'<(?:input|select) name="{name}"[^>]*>', html)
+                self.assertIn(css_class, tag[0])
 
 
 class StaleDataTest(TestCase):

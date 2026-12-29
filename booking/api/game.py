@@ -115,7 +115,12 @@ def edit_game(request, game_id=None):
     else:
         game = Game(creator=request.user)
 
-    form = GameForm(request.POST or None, instance=game)
+    form = GameForm(
+        request.POST or None,
+        instance=game,
+        # The page can have several of these forms
+        auto_id="id_%s_" + uuid.uuid4().hex,
+    )
     if request.POST and form.is_valid():
         # check the permissions
         if not request.user.has_perm("booking.change_game", game):

@@ -1,7 +1,7 @@
 import $ from 'jquery';
-import { BootstrapToggle } from 'bootstrap5-toggle';
 import { Tooltip } from 'bootstrap';
 import Autocomplete from 'dbase/autocomplete';
+import { initToggles, resetToggles } from './toggles.js';
 
 export default class Booking {
 
@@ -72,7 +72,7 @@ export default class Booking {
     this._save_checkbox_status(status);
   }
 
-  _attachEvents() {
+  _attachFormEvents() {
     // Init Typeahead
     const $bookingForm = this._$elem.find('form.booking-form');
     this._autocomplete = Autocomplete.getAutocomplete($bookingForm.find('.typeahead-materials'));
@@ -81,27 +81,19 @@ export default class Booking {
       e.preventDefault();
       this.update(e.currentTarget);
     });
+    // Form reset button
+    $bookingForm.on('reset', () => this.toggleForm());
+    // Initialize toggle controls
+    initToggles(this._$elem);
+  }
+
+  _attachEvents() {
+    this._attachFormEvents();
     // Booking edit button
     this._$elem.find('.btn.edit-booking').on('click', () => {
       // Reset the value of the typeahead to the initial value
       this._autocomplete.reset();
       this.toggleForm();
-    });
-    // Form reset button
-    $bookingForm.on('reset', () => this.toggleForm());
-    // Initialize toggle controls
-    this._$elem.find('[data-toggle=toggle][type=checkbox]').each((i, elem) => {
-      const toggle = new BootstrapToggle(elem, {
-        onlabel: $(elem).data('on'),
-        offlabel: $(elem).data('off'),
-      });
-      toggle.init()
-        .then(() => toggle.attach())
-        .catch(error => console.error('Failed to initialize booking toggle', error));
-      $(elem).parent().css({
-        height: '2.5rem',
-        width: '112px'
-      });
     });
     // Booking delete button
     this._$elem.find('.delete-booking').on('click', e => {
@@ -158,6 +150,11 @@ export default class Booking {
       success: data => {
         if (!(data['success'])) {
           $trigger.replaceWith(data['form_html']);
+          // The form now shows the errors, make it work like the previous one
+          const selectedItem = this._autocomplete.selectedItem;
+          this._attachFormEvents();
+          this._autocomplete.selectedItem = selectedItem;
+          this._autocomplete.validate();
         } else {
           if ($trigger.hasClass('booking-form-update')) {
             const $newBooking = $(data['booking_html']);
@@ -201,12 +198,18 @@ export default class Booking {
       success: (data) => {
         if (!(data['success'])) {
           $trigger.replaceWith(data['form_html']);
+          // The form now shows the errors, make it work like the previous one
+          const $form = Booking.initCreateBookingForm(game);
+          const newAutocomplete = Autocomplete.getAutocomplete($form.find('.typeahead-materials'));
+          newAutocomplete.selectedItem = autocomplete.selectedItem;
+          newAutocomplete.validate();
         } else {
           // Construct new booking and add it to the game
           const newBooking = new Booking($(data['booking_html']), game);
           game.addBooking(newBooking);
           // Reset the form
-          $trigger.find('[name=amount], [name=workweek], [name=comment]').val('');
+          $trigger.find('[name=amount], [name=comment]').val('');
+          resetToggles($trigger);
           autocomplete.reset();
           // Move cursor to the material field
           $trigger.find('.typeahead-materials').focus();
@@ -226,6 +229,7 @@ export default class Booking {
       e.preventDefault();
       Booking.create(e.currentTarget, game);
     });
+    initToggles($form);
     return $form;
   }
 

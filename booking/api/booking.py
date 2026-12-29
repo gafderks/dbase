@@ -1,3 +1,5 @@
+import uuid
+
 from crispy_forms.utils import render_crispy_form
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -41,7 +43,12 @@ def edit_booking(request, booking_id=None):
     else:
         booking = Booking(requester=request.user)
 
-    form = BookingForm(request.POST or None, instance=booking)
+    form = BookingForm(
+        request.POST or None,
+        instance=booking,
+        # The page can have several of these forms
+        auto_id="id_%s_" + uuid.uuid4().hex,
+    )
     if request.POST and form.is_valid():
         # check the permissions
         if not request.user.has_perm("booking.change_booking", booking):

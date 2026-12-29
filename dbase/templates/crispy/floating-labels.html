@@ -5,7 +5,13 @@
 {% else %}
     <{% if tag %}{{ tag }}{% else %}div{% endif %} id="div_{{ field.auto_id }}" class="form-label-group {% if not field|is_checkbox %}mb-3{% if 'form-horizontal' in form_class %} row{% endif %}{% else %}form-check{% endif %}{% if wrapper_class %} {{ wrapper_class }}{% endif %}{% if field.css_classes %} {{ field.css_classes }}{% endif %}">
         {% with placeholder=field.label|striptags %}
-          {% crispy_field field 'placeholder' placeholder %}
+          {% if field|is_checkbox %}
+            {% crispy_field field 'placeholder' placeholder %}
+          {% elif field|is_select %}
+            {% crispy_field field 'placeholder' placeholder 'class' 'form-select' %}
+          {% else %}
+            {% crispy_field field 'placeholder' placeholder 'class' 'form-control' %}
+          {% endif %}
         {% endwith %}
         {% if field.label and form_show_labels %}
             <label for="{{ field.id_for_label }}" class="{% if 'form-horizontal' in form_class %}col-form-label {% endif %}{% if field|is_checkbox %}form-check-label {% endif %}{{ label_class }}{% if field.field.required %} requiredField{% endif %}">

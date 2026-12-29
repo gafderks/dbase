@@ -247,6 +247,10 @@ class GameForm(forms.ModelForm):
         day = cleaned_data.get("day")
         event = cleaned_data.get("event")
 
+        if day is None or event is None:
+            # The fields themselves already have an error
+            return cleaned_data
+
         if day < event.event_start:
             self.add_error(
                 "day",

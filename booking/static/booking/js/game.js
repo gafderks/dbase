@@ -1,5 +1,4 @@
 import $ from 'jquery';
-import { BootstrapToggle } from 'bootstrap5-toggle';
 import Booking from './booking.js';
 import BookingContainer from './booking-container.js';
 
@@ -45,6 +44,16 @@ export default class Game extends BookingContainer {
     }
   }
 
+  _attachFormEvents() {
+    // Attach update method to update button
+    this._$elem.find('form.game-form').on('submit', e => {
+      e.preventDefault();
+      this.update(e.currentTarget);
+    });
+    // Form reset button
+    this._$elem.find('form.game-form').on('reset', () => this.toggleForm());
+  }
+
   _attachEvents() {
     super._attachEvents();
     // Attach move method to move buttons
@@ -52,29 +61,9 @@ export default class Game extends BookingContainer {
       e.preventDefault();
       this.update(e.currentTarget);
     });
-    // Attach update method to update button
-    this._$elem.find('form.game-form').on('submit', e => {
-      e.preventDefault();
-      this.update(e.currentTarget);
-    });
+    this._attachFormEvents();
     // Card edit button
     this._$elem.find('.btn.edit-game').on('click', () => this.toggleForm());
-    // Form reset button
-    this._$elem.find('form.game-form').on('reset', () => this.toggleForm());
-    // Initialize toggle controls
-    this._$elem.find('[data-toggle=toggle][type=checkbox]').each((i, elem) => {
-      const toggle = new BootstrapToggle(elem, {
-        onlabel: $(elem).data('on'),
-        offlabel: $(elem).data('off'),
-      });
-      toggle.init()
-        .then(() => toggle.attach())
-        .catch(error => console.error('Failed to initialize game toggle', error));
-      $(elem).parent().css({
-        height: '2.5rem',
-        width: '112px'
-      });
-    });
     // Card delete button
     this._$elem.find('.delete-game').on('click', e => {
       const $modal = $('#deleteGameModal');
@@ -108,6 +97,7 @@ export default class Game extends BookingContainer {
       success: (data) => {
         if (!(data['success'])) {
           $trigger.replaceWith(data['form_html']);
+          Game.initCreateGameForm(day);
         } else {
           // Construct new game and add it to the part of day
           const newGame = new Game($(data['game_html']));
@@ -139,17 +129,18 @@ export default class Game extends BookingContainer {
       success: (data) => {
         if (!(data['success'])) {
           $trigger.replaceWith(data['form_html']);
-        } else {
-          if ($trigger.hasClass('game-form-update')) {
-            const $newGame = $(data['game_html']);
-            this._$elem.replaceWith($newGame);
-            this._$elem = $newGame;
-            this._populateFromDOM();
-            this._attachEvents();
-            Booking.initCreateBookingForm(this);
-          } else if ($trigger.hasClass('delete-game')) {
-            this.delete();
-          }
+          this._attachFormEvents();
+          return;
+        }
+        if ($trigger.hasClass('game-form-update')) {
+          const $newGame = $(data['game_html']);
+          this._$elem.replaceWith($newGame);
+          this._$elem = $newGame;
+          this._populateFromDOM();
+          this._attachEvents();
+          Booking.initCreateBookingForm(this);
+        } else if ($trigger.hasClass('delete-game')) {
+          this.delete();
         }
         this._partOfDay.day.updateNavigation(data['nav_html']);
         this._partOfDay.day.sortGames(data['order'], this);
