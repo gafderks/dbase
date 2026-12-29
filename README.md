@@ -22,6 +22,22 @@ Docker management
 2. After every update run migrations `docker-compose run web python manage.py migrate`
 3. Add a super user using `docker-compose run web python manage.py createsuperuser`
 
+Hosting platforms
+-----------------
+The Docker image (stage `runtime`) contains the whole application, including the static
+files. It can run on any platform that supports Docker images and only needs a PostgreSQL
+database and storage for the uploaded files at `/app/media`.
+
+- All settings are environment variables, see `.env.example`. For a platform that handles
+  HTTPS, set `HTTPS_ONLY`, `BEHIND_PROXY` and `SERVE_MEDIA` to `on`.
+- The application listens on `PORT`, or on 8000 if it is not set.
+- `/healthz` can be used for health checks.
+- Run `python manage.py migrate` when deploying a new version.
+- Nginx and Memcached are optional.
+
+There are instructions for [Railway](deploy/railway/README.md),
+[Kubernetes](deploy/kubernetes/README.md) and [Apache](#installation).
+
 VS Code development container
 -----------------------------
 

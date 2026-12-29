@@ -10,6 +10,7 @@ on:
 
 env:
   WEB_TEST_IMAGE: dbase-web:test
+  WEB_RUNTIME_IMAGE: dbase-web:runtime
   WEB_IMAGE: gafderkspersonal/dbase-web
   NGINX_TEST_IMAGE: dbase-nginx:test
   NGINX_IMAGE: gafderkspersonal/dbase-nginx
@@ -56,6 +57,31 @@ jobs:
             -e DEBUG=on \
             --rm ${{ env.WEB_TEST_IMAGE }} \
             python manage.py test --exclude-tag=functional -v 2
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.WEB_RUNTIME_IMAGE }}
+      - name: Test web image as a hosting platform would run it
+        run: |
+          docker volume create media
+          docker run --rm --user 0 --entrypoint sh -v media:/app/media ${{ env.WEB_RUNTIME_IMAGE }} \
+            -c "echo uploaded > /app/media/test.txt; chown -R root:root /app/media"
+          docker run -d --name web --user 0 -v media:/app/media -p 8080:8080 \
+            -e PORT=8080 \
+            -e SECRET_KEY="${{ env.SECRET_KEY }}" \
+            -e DATABASE_URL="sqlite:////app/db.sqlite3" \
+            -e ALLOWED_HOSTS=dbase.example.com \
+            -e HTTPS_ONLY=on -e BEHIND_PROXY=on -e SERVE_MEDIA=on \
+            ${{ env.WEB_RUNTIME_IMAGE }}
+          trap "docker logs web" EXIT
+          curl --fail --silent --show-error --retry 15 --retry-delay 2 --retry-all-errors http://localhost:8080/healthz
+          request() { curl --fail --silent --show-error -H "Host: dbase.example.com" -H "X-Forwarded-Proto: https" "http://localhost:8080$1"; }
+          request /users/login/ | grep -q csrfmiddlewaretoken
+          request /media/test.txt | grep -q uploaded
+          # The application should not run as root and needs to be able to add files
+          test "$(docker exec web stat -c %U /proc/1 /app/media | sort -u)" = "appuser"
       - name: Build nginx image
         uses: docker/build-push-action@v6
         with:
