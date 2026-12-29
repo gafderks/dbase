@@ -100,7 +100,7 @@ Installation
 8. Load the database configuration with `(dbase) $ python manage.py migrate`
 9. Create a superuser account using `(dbase) $ python manage.py createsuperuser`
 10. Import materials, categories, filters, roles and groups using 
-   `(dbase) $ python manage.py creategroups && python manage.py importfilters && python manage.py importmaterial`
+   `(dbase) $ python manage.py creategroups && python manage.py importmaterial && python manage.py importfilters`
 11. Set up the apache web server by copying the file `deploy/apache.conf` to 
    `/etc/apache2/sites-available/example.com.conf` and completing the variables at the top. Preferably setup SSL with 
    e.g. LetsEncrypt.

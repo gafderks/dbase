@@ -1,4 +1,4 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from booking.models import ListViewFilter, Category
 
@@ -15,24 +15,33 @@ class Command(BaseCommand):
             "name": "GM Non-food",
             "description": "Lucht, kramen, dranghekken, banken, enz.",
             "included_categories": [],
-            "excluded_categories": [Category.objects.get(name="Food")],
+            "excluded_categories": ["Food"],
             "gm": True,
         },
         {
             "name": "GM Food",
             "description": "Drank, ijs, appels, enz.",
-            "included_categories": [Category.objects.get(name="Food")],
+            "included_categories": ["Food"],
             "excluded_categories": [],
             "gm": True,
         },
         {
             "name": "Apparaten",
             "description": "Rook, mobiel geluid, enz.",
-            "included_categories": [Category.objects.get(name="Licht en geluid")],
+            "included_categories": ["Licht en geluid"],
             "excluded_categories": [],
             "gm": False,
         },
     ]
+
+    @staticmethod
+    def get_category(name):
+        try:
+            return Category.objects.get(name=name)
+        except Category.DoesNotExist:
+            raise CommandError(
+                f'The category "{name}" does not exist, run importmaterial first.'
+            )
 
     def import_filters(self):
         for list_view_filter in self.FILTERS:
@@ -42,10 +51,10 @@ class Command(BaseCommand):
                 gm=list_view_filter["gm"],
             )
             filter_object.save()
-            for category in list_view_filter["included_categories"]:
-                filter_object.included_categories.add(category)
-            for category in list_view_filter["excluded_categories"]:
-                filter_object.excluded_categories.add(category)
+            for name in list_view_filter["included_categories"]:
+                filter_object.included_categories.add(self.get_category(name))
+            for name in list_view_filter["excluded_categories"]:
+                filter_object.excluded_categories.add(self.get_category(name))
         return len(self.FILTERS)
 
     def handle(self, *args, **options):
