@@ -126,8 +126,10 @@ class EventViewPage(object):
 
         # Fill in the new details
         # Type the material name
-        material_input = self.test.browser.find_element(
-            By.ID, f"id_booking_material_{booking_id}"
+        material_input = self.test.wait_for(
+            lambda: self.test.browser.find_element(
+                By.ID, f"id_booking_material_{booking_id}"
+            )
         )
         for _ in range(len(booking_name)):
             material_input.send_keys(Keys.BACK_SPACE)

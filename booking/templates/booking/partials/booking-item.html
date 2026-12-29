@@ -1,24 +1,10 @@
 {% load i18n %}
-{% load crispy_forms_tags %}
 {% load roles %}
 {% load rules %}
 {% has_perm 'booking.change_booking' user booking as can_edit_booking %}
-<tr class="booking d-flex flex-wrap" data-id="{{ booking.pk }}" data-material-name="{{ booking.material.name }}" data-material-id="{{ booking.material.id }}" data-amount="{{ booking.amount }}" data-game-id="{{ booking.game.pk }}" data-stock="{{ booking.material.stock }}">
-  <td class="booking-form col-12">
-    {% if booking %}
-      {% if include_game %}
-        {% if include_group %}
-          {% crispy booking.form_with_group %}
-        {% else %}
-          {% crispy booking.form_with_game %}
-        {% endif %}
-      {% else %}
-        {% crispy booking.form %}
-      {% endif %}
-    {% else %}
-      <form></form>
-    {% endif %}
-  </td>
+<tr class="booking d-flex flex-wrap" data-id="{{ booking.pk }}" data-material-name="{{ booking.material.name }}" data-material-id="{{ booking.material.id }}" data-amount="{{ booking.amount }}" data-game-id="{{ booking.game.pk }}" data-stock="{{ booking.material.stock }}"{% if can_edit_booking %} data-form-url="{% url 'booking:api:edit_booking' booking.pk %}{% if include_game %}?include_game=True{% if include_group %}&amp;include_group=True{% endif %}{% endif %}"{% endif %}>
+  {# Rendering the form of every booking is slow, so it is loaded from data-form-url #}
+  <td class="booking-form col-12"></td>
   <td class="booking-check booking-info d-flex align-items-center col-auto ps-md-3 ps-sm-2">
     <div class="form-check ">
       <input type="checkbox" class="form-check-input" id="check-booking-{{ booking.pk }}">

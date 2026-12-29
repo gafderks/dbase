@@ -3,13 +3,14 @@ import { Tooltip } from 'bootstrap';
 import Autocomplete from 'dbase/autocomplete';
 import { initToggles, resetToggles } from './toggles.js';
 
+/* global gettext */
+
 export default class Booking {
 
   constructor($elem, container, id) {
     this._$elem = $elem;
     this._container = container; // BookingContainer
     this._id = id || $elem.data('id');
-    this._autocomplete = undefined;
     this._$checkbox = this._$elem.find('.booking-check input');
     this._attachEvents();
   }
@@ -87,14 +88,41 @@ export default class Booking {
     initToggles(this._$elem);
   }
 
-  _attachEvents() {
-    this._attachFormEvents();
-    // Booking edit button
-    this._$elem.find('.btn.edit-booking').on('click', () => {
-      // Reset the value of the typeahead to the initial value
+  /**
+   * Shows the form, and loads it first if this is the first time.
+   */
+  _openForm() {
+    const showForm = () => {
+      // The field contains the id of the material, this changes it to the name. It also
+      // removes changes that were canceled.
       this._autocomplete.reset();
       this.toggleForm();
-    });
+    };
+    if (this._autocomplete) {
+      showForm();
+      return;
+    }
+    const $elem = this._$elem;
+    const $buttons = $elem.find('.btn.edit-booking');
+    // Prevents loading the form twice
+    $buttons.addClass('disabled');
+    $.ajax({ url: $elem.data('form-url'), dataType: 'json' })
+      .done(data => {
+        $elem.find('td.booking-form').html(data['form_html']);
+        this._attachFormEvents();
+        showForm();
+      })
+      .fail(() => window.alert(
+        gettext('The form could not be loaded. Reload the page and try again.')
+      ))
+      .always(() => $buttons.removeClass('disabled'));
+  }
+
+  _attachEvents() {
+    // The form is loaded when it is opened
+    this._autocomplete = undefined;
+    // Booking edit button
+    this._$elem.find('.btn.edit-booking').on('click', () => this._openForm());
     // Booking delete button
     this._$elem.find('.delete-booking').on('click', e => {
       const $modal = $('#deleteBookingModal');
