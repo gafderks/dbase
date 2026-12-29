@@ -53,8 +53,11 @@ separate Compose services.
 
 In VS Code, run the task **DBase: first-time setup** once (**Tasks: Run Task** in the
 Command Palette). After that, press F5 to start **DBase: run**. This also rebuilds the
-frontend on every change and stops at breakpoints. There are configurations for the tests
-as well.
+frontend on every change and stops at breakpoints.
+
+Run or debug tests from the **Testing** panel. The tests in `functional_tests` use Firefox,
+which is part of the container, and are much slower than the others. They use the last
+build of the frontend.
 
 Without VS Code, start the Django development server in the container's terminal:
 

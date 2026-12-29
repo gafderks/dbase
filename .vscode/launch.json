@@ -44,6 +44,17 @@
       "django": true,
       "console": "integratedTerminal",
       "presentation": { "group": "2-tests", "order": 2 }
+    },
+    {
+      "name": "Tests: all browser tests",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["test", "--tag=functional", "--noinput"],
+      "django": true,
+      "console": "integratedTerminal",
+      "preLaunchTask": "Frontend: build",
+      "presentation": { "group": "2-tests", "order": 3 }
     }
   ]
 }

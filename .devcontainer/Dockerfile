@@ -7,6 +7,8 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
+        firefox-esr \
+        fonts-dejavu-core \
         gettext \
         git \
         gnupg \

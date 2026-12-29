@@ -1,0 +1,6 @@
+{
+  "python.testing.unittestEnabled": true,
+  "python.testing.pytestEnabled": false,
+  "python.testing.unittestArgs": ["--noinput"],
+  "python.envFile": "${workspaceFolder}/.vscode/python.env"
+}
