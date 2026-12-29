@@ -36,6 +36,7 @@ django-admin-sortable = {git = "https://github.com/gafderks/django-admin-sortabl
 pymemcache = "~=4.0"
 gunicorn = "~=27.0"
 psycopg = {extras = ["binary", "pool"], version = "~=3.3"}
+whitenoise = "~=6.12"
 
 [pipenv]
 allow_prereleases = false

@@ -54,11 +54,11 @@ COPY ./config/nginx.conf /etc/nginx/nginx.conf
 RUN mkdir -p /opt/services/dbase/static
 COPY --from=base /app/static /opt/services/dbase/static
 
-#############
-## RUNTIME ##
-#############
+#################
+## APPLICATION ##
+#################
 
-FROM python:3.14-slim@sha256:35caba83af2fe6da9a5d922f9b0156f21d1246a48278c58a08bd253303ba42e8 AS runtime
+FROM python:3.14-slim@sha256:35caba83af2fe6da9a5d922f9b0156f21d1246a48278c58a08bd253303ba42e8 AS application
 LABEL maintainer="Geert Derks <geertderks12@gmail.com>"
 
 RUN apt-get update && apt-get install -y --no-install-recommends gettext \
@@ -87,7 +87,7 @@ COPY --chown=appuser:appuser ./entrypoint.sh .
 RUN sed -i 's/\r$//g'  ./entrypoint.sh && \
     chmod +x ./entrypoint.sh
 
-COPY --from=nginx --chown=appuser:appuser /opt/services/dbase/static/staticfiles.json ./static/staticfiles.json
+COPY --from=base --chown=appuser:appuser ${APP_HOME}/static ./static
 COPY --from=base --chown=appuser:appuser ${APP_HOME}/.venv ./.venv
 COPY --chown=appuser:appuser . .
 
@@ -98,6 +98,8 @@ ENV PATH="${APP_HOME}/.venv/bin:$PATH"
 RUN django-admin compilemessages
 
 ENTRYPOINT [ "./entrypoint.sh" ]
+# Uses the settings from gunicorn.conf.py
+CMD [ "gunicorn" ]
 
 #############
 ## TESTING ##
@@ -107,6 +109,13 @@ FROM base AS base-test
 
 RUN PIPENV_VENV_IN_PROJECT=1 pipenv install --deploy --dev
 
-FROM runtime AS web-test
+FROM application AS web-test
 
 COPY --from=base-test --chown=appuser:appuser ${APP_HOME}/.venv ./.venv
+
+#############
+## RUNTIME ##
+#############
+
+# Keep this stage last: platforms that build this file without a target use the last one
+FROM application AS runtime

@@ -24,6 +24,8 @@ class TempMediaMixin:
                     "BACKEND": "django.core.cache.backends.dummy.DummyCache",
                 }
             },
+            # Prevents reading all static files again for every test client
+            WHITENOISE_AUTOREFRESH=True,
             STORAGES={
                 **settings.STORAGES,
                 "default": {

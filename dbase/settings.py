@@ -26,12 +26,17 @@ env = environ.Env(
     DEBUG_TOOLBAR=(bool, False),
     ALLOWED_HOSTS=(list, ["127.0.0.1", "localhost"]),
     DATA_UPLOAD_MAX_MEMORY_SIZE=(int, 10485760),  # For uploading HD images
-    MEMCACHE_LOCATIONS=(list, ["127.0.0.1:11211"]),
+    MEMCACHE_LOCATIONS=(list, []),
     ADMINS=(list, []),
     SHOP_SKU_OFFSET=(int, 2000),
     SHOP_PRODUCT_URL_FORMAT=(str, None),
     MATERIAL_API_TOKEN=(str, ""),
     CSRF_TRUSTED_ORIGINS=(list, []),
+    BEHIND_PROXY=(bool, False),
+    HTTPS_ONLY=(bool, False),
+    HSTS_SECONDS=(int, 0),
+    SERVE_MEDIA=(bool, False),
+    MEDIA_ROOT=(str, ""),
 )
 environ.Env.read_env(env_file=str(BASE_DIR / ".env"))
 
@@ -44,6 +49,16 @@ DEBUG_TOOLBAR = env("DEBUG_TOOLBAR")
 
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
+
+# SECURITY WARNING: only use behind a proxy that always sets this header itself
+if env("BEHIND_PROXY"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+if env("HTTPS_ONLY"):
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = env("HSTS_SECONDS")
 
 
 # Application definition
@@ -73,7 +88,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "dbase.middleware.HealthCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -158,16 +175,18 @@ USE_I18N = True
 
 USE_TZ = True
 
+# The cache is only used for the details of thumbnails, which are stored in the database.
+# Memcached is optional and saves database queries.
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.memcached.PyMemcacheCache",
-        "LOCATION": env("MEMCACHE_LOCATIONS"),
+        "BACKEND": "django.core.cache.backends.dummy.DummyCache",
     }
 }
-if DEBUG or env("CI"):
+if env("MEMCACHE_LOCATIONS") and not (DEBUG or env("CI")):
     CACHES = {
         "default": {
-            "BACKEND": "django.core.cache.backends.dummy.DummyCache",
+            "BACKEND": "django.core.cache.backends.memcached.PyMemcacheCache",
+            "LOCATION": env("MEMCACHE_LOCATIONS"),
         }
     }
 
@@ -193,12 +212,14 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(env("MEDIA_ROOT") or BASE_DIR / "media")
+# Whether the application serves uploaded files itself
+SERVE_MEDIA = env("SERVE_MEDIA")
 # Keep GIF and PNG images that are uploaded as the same format when thumbnailed
 THUMBNAIL_PRESERVE_FORMAT = True
 
