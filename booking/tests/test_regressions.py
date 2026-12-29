@@ -6,8 +6,9 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils.timezone import now
 
-from booking.models import Booking, Game, PartOfDay
+from booking.models import Booking, Event, Game, PartOfDay
 from booking.tests.factories import BookingFactory, EventFactory, GameFactory
+from users.tests.factories import RoleFactory
 from users.tests.factories import SuperUserFactory, UserFactory
 
 
@@ -94,6 +95,40 @@ class RequestTest(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 405)
         self.assertTrue(Booking.objects.filter(pk=booking.pk).exists())
         self.assertTrue(Game.objects.filter(pk=booking.game.pk).exists())
+
+
+class HiddenEventTest(TestCase):
+    def test_hidden_events_are_listed_with_permission(self):
+        event = EventFactory(visible=False)
+        role = RoleFactory.create(permissions=["view_hidden_events"])
+        self.assertIn(event, Event.objects.viewable(UserFactory(groups=[role])))
+        self.assertNotIn(event, Event.objects.viewable(UserFactory()))
+
+
+class EditableEventTest(TestCase):
+    """The permissions for booking on closed events need to have an effect."""
+
+    def check(self, event, permission):
+        role = RoleFactory.create(permissions=[permission])
+        self.assertIn(event, Event.objects.editable(UserFactory(groups=[role])))
+        self.assertNotIn(event, Event.objects.editable(UserFactory()))
+
+    def test_locked_event(self):
+        event = EventFactory(
+            locked=True,
+            booking_end=now() + timedelta(days=1),
+            privileged_booking_end=now() + timedelta(days=2),
+        )
+        self.check(event, "book_on_locked_events")
+
+    def test_privileged_event(self):
+        event = EventFactory(
+            locked=False,
+            booking_start=now() - timedelta(days=2),
+            booking_end=now() - timedelta(days=1),
+            privileged_booking_end=now() + timedelta(days=1),
+        )
+        self.check(event, "book_on_privileged_events")
 
 
 class PageTest(TestCase):
