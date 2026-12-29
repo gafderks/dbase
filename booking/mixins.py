@@ -6,21 +6,26 @@ from users.models import Group
 class NavigationMixin(UserAlertMixin):
     """Adds a base context that is needed for the navigation and controls"""
 
+    def get_navigation_context(self):
+        viewable_events = Event.objects.viewable(self.request.user)
+        return {
+            "events": viewable_events,
+            "current_event": viewable_events.first(),
+            "typeahead_thumbprint": (
+                Material.last_modification().isoformat()
+                if Material.last_modification() is not None
+                else "never"
+            ),
+        }
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        viewable_events = Event.objects.viewable(self.request.user)
-        context.update(
-            {
-                "events": viewable_events,
-                "current_event": viewable_events.first(),
-                "typeahead_thumbprint": (
-                    Material.last_modification().isoformat()
-                    if Material.last_modification() is not None
-                    else "never"
-                ),
-            }
-        )
+        context.update(self.get_navigation_context())
         return context
+
+    def get_alert_context(self):
+        # The alert page has the navigation as well
+        return self.get_navigation_context()
 
 
 class BookingPageMixin(NavigationMixin):

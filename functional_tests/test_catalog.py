@@ -317,3 +317,26 @@ class CatalogMaterialTest(FunctionalTest):
                 self.browser.find_element(By.ID, "catalogModal"), material
             )
         )
+
+    def test_navigation_search_from_alert_page(self):
+        self.browser.set_window_size(1024, 768)
+        material = MaterialFactory()
+
+        # Bob is a logged in user
+        self.create_pre_authenticated_session(UserFactory())
+
+        # Bob opens the homepage, but there are no events
+        self.browser.get(self.live_server_url)
+        self.assertCSSElementExists("main .alert")
+
+        self.check_if_typeahead_loaded()
+
+        # Bob enters the name of the material in the search bar
+        search_input = self.browser.find_element(By.ID, "navSearch")
+        search_input.send_keys(material.name)
+        search_input.send_keys(Keys.ENTER)
+
+        # Bob sees the details for the typed material
+        CatalogViewPage(self).verify_material_attributes(
+            self.browser.find_element(By.ID, "catalogModal"), material
+        )
