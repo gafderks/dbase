@@ -7,8 +7,11 @@ from django.urls import reverse
 from django.utils.timezone import now
 
 from booking.models import Booking, Event, Game, PartOfDay
+from booking.models.list_view_filter import ListView
 from booking.tests.factories import BookingFactory, EventFactory, GameFactory
-from users.tests.factories import RoleFactory
+from booking.tests.factories.list_view_filter import ListViewFilterFactory
+from users.models import Group
+from users.tests.factories import GroupFactory, RoleFactory
 from users.tests.factories import SuperUserFactory, UserFactory
 
 
@@ -95,6 +98,23 @@ class RequestTest(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 405)
         self.assertTrue(Booking.objects.filter(pk=booking.pk).exists())
         self.assertTrue(Game.objects.filter(pk=booking.game.pk).exists())
+
+
+class StaleDataTest(TestCase):
+    """Changes need to be visible without restarting the application."""
+
+    def test_new_group_is_listed(self):
+        event = EventFactory()
+        self.client.force_login(SuperUserFactory())
+        self.client.get(event.get_absolute_url())
+        group = GroupFactory(name="Brand new", type=Group.GroupType.GROUP)
+        response = self.client.get(event.get_absolute_url())
+        self.assertIn(group, response.context["groups"])
+
+    def test_new_list_view_filter_is_used(self):
+        list(ListView().filters)
+        list_view_filter = ListViewFilterFactory(enabled=True)
+        self.assertIn(list_view_filter, list(ListView().filters))
 
 
 class HiddenEventTest(TestCase):

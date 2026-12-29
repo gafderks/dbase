@@ -120,7 +120,8 @@ class ListView:
          ListView
         """
         if filters is None:
-            filters = ListView.DEFAULT_FILTERS
+            # Copy the queryset, as a queryset remembers its results
+            filters = ListView.DEFAULT_FILTERS.all()
         self.filters = filters
 
     def _sorted_bookings(self, bookings_queryset):

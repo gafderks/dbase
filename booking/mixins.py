@@ -26,8 +26,13 @@ class NavigationMixin(UserAlertMixin):
 class BookingPageMixin(NavigationMixin):
     """Adds a base context that is needed for the booking controls"""
 
-    extra_context = {
-        "groups": Group.objects.filter(type=Group.GroupType.GROUP),
-        "commissions": Group.objects.filter(type=Group.GroupType.COMMISSION),
-        "parts_of_day": PartOfDay.PART_OF_DAY_CHOICES,
-    }
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            {
+                "groups": Group.objects.filter(type=Group.GroupType.GROUP),
+                "commissions": Group.objects.filter(type=Group.GroupType.COMMISSION),
+                "parts_of_day": PartOfDay.PART_OF_DAY_CHOICES,
+            }
+        )
+        return context
