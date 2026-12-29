@@ -40,7 +40,18 @@ def check_sorted_bookings(test, bookings):
 
 
 class ListViewFilterModelTest(TestCase):
-    # TODO test with custom materials
+    def test_custom_material_is_not_in_any_filter(self):
+        booking = BookingFactory(material=None, custom_material="Unicorn")
+        for kwargs in [
+            {},
+            {"gm": False},
+            {"excluded_categories": [CategoryFactory()]},
+        ]:
+            with self.subTest(kwargs=kwargs):
+                _filter = ListViewFilterFactory(**kwargs)
+                self.assertEqual(
+                    _filter.filter_bookings(Booking.objects.all()), ([], [booking])
+                )
 
     def test_include_gm(self):
         _ = BookingFactory.create_batch(20)
@@ -48,7 +59,7 @@ class ListViewFilterModelTest(TestCase):
         bookings_qs = Booking.objects.all()
         in_set, out_set = _filter.filter_bookings(bookings_qs)
         self.assertEqual(
-            in_set.count() + out_set.count(), 20, "not all bookings are part of output"
+            len(in_set) + len(out_set), 20, "not all bookings are part of output"
         )
         for booking in in_set:
             self.assertEqual(booking.material.gm, True)
@@ -61,7 +72,7 @@ class ListViewFilterModelTest(TestCase):
         bookings_qs = Booking.objects.all()
         in_set, out_set = _filter.filter_bookings(bookings_qs)
         self.assertEqual(
-            in_set.count() + out_set.count(), 20, "not all bookings are part of output"
+            len(in_set) + len(out_set), 20, "not all bookings are part of output"
         )
         for booking in in_set:
             self.assertEqual(booking.material.gm, False)
@@ -76,7 +87,7 @@ class ListViewFilterModelTest(TestCase):
         _filter = ListViewFilterFactory(included_categories=included_categories)
         in_set, out_set = _filter.filter_bookings(bookings_qs)
         self.assertEqual(
-            in_set.count() + out_set.count(), 20, "not all bookings are part of output"
+            len(in_set) + len(out_set), 20, "not all bookings are part of output"
         )
         for booking in in_set:
             # The bookings in the in_set should have at least one category in common
@@ -101,7 +112,7 @@ class ListViewFilterModelTest(TestCase):
         _filter = ListViewFilterFactory(excluded_categories=excluded_categories)
         in_set, out_set = _filter.filter_bookings(bookings_qs)
         self.assertEqual(
-            in_set.count() + out_set.count(), 20, "not all bookings are part of output"
+            len(in_set) + len(out_set), 20, "not all bookings are part of output"
         )
         for booking in in_set:
             # The bookings in the in_set should have no category in common
@@ -127,7 +138,7 @@ class ListViewFilterModelTest(TestCase):
         )
         in_set, out_set = _filter.filter_bookings(bookings_qs)
         self.assertEqual(
-            in_set.count() + out_set.count(), 20, "not all bookings are part of output"
+            len(in_set) + len(out_set), 20, "not all bookings are part of output"
         )
         for booking in in_set:
             # categories[0] is both in included and excluded categories we have chosen
@@ -143,10 +154,10 @@ class ListViewFilterModelTest(TestCase):
         )
         in_set, out_set = _filter.filter_bookings(bookings_qs)
         self.assertEqual(
-            in_set.count() + out_set.count(), 20, "not all bookings are part of output"
+            len(in_set) + len(out_set), 20, "not all bookings are part of output"
         )
         # All bookings should be part of in_set
-        self.assertEqual(in_set.count(), 20, "not all bookings are part of in_set")
+        self.assertEqual(len(in_set), 20, "not all bookings are part of in_set")
 
     def test_filters_pipeline(self):
         categories = CategoryFactory.create_batch(4)
@@ -199,7 +210,7 @@ class ListViewFilterModelTest(TestCase):
         _filter = ListViewFilterFactory(included_categories=[parent])
         in_set, out_set = _filter.filter_bookings(bookings_qs)
         self.assertEqual(
-            in_set.count() + out_set.count(), 20, "not all bookings are part of output"
+            len(in_set) + len(out_set), 20, "not all bookings are part of output"
         )
         for booking in in_set:
             # The bookings in the in_set should have at least one category in common
@@ -226,7 +237,7 @@ class ListViewFilterModelTest(TestCase):
         _filter = ListViewFilterFactory(excluded_categories=[parent])
         in_set, out_set = _filter.filter_bookings(bookings_qs)
         self.assertEqual(
-            in_set.count() + out_set.count(), 20, "not all bookings are part of output"
+            len(in_set) + len(out_set), 20, "not all bookings are part of output"
         )
         for booking in in_set:
             # The bookings in the in_set should have no category in common

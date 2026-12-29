@@ -98,10 +98,9 @@ class Booking(RulesModel):
     def display_category(self):
         if self.material is None:
             return _("Custom material")
-        if self.material.categories.exists():
-            return str(self.material.categories.first())
-        else:
-            return ""
+        # Uses the prefetched categories if there are any
+        categories = self.material.categories.all()
+        return str(categories[0]) if categories else ""
 
 
 @receiver(pre_delete, sender=Material, dispatch_uid="material_delete_signal")
