@@ -29,7 +29,7 @@
     </ul>
   </div>
   {% if object.images.count > 0 %}
-    <div id="materialImageCarouselIndicators" class="carousel slide carousel-fade carousel-thumbnails" data-interval="false">
+    <div id="materialImageCarouselIndicators" class="carousel slide carousel-fade carousel-thumbnails" data-bs-interval="false">
       {% if object.images.count > 1 %}
       <ol class="carousel-indicators">
         {% for image in object.images.all %}
@@ -80,14 +80,14 @@
           {{ object.stock }}
         {% endif %}
         {% if object.lendable_stock_value is not None and object.stock_value is not None %}
-          {% blocktranslate with amount=object.lendable_stock count counter=object.lendable_stock_value  %}
+          {% blocktranslate with amount=object.lendable_stock count counter=object.lendable_stock_count  %}
           (of which {{ amount }} is lendable)
           {% plural %}
           (of which {{ amount }} are lendable)
           {% endblocktranslate %}
         {% endif %}
         {% if object.lendable_stock_value is not None and object.stock_value is None %}
-          {% blocktranslate with amount=object.lendable_stock count counter=object.lendable_stock_value  %}
+          {% blocktranslate with amount=object.lendable_stock count counter=object.lendable_stock_count  %}
           {{ amount }} is lendable
           {% plural %}
           {{ amount }} are lendable

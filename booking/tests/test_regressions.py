@@ -269,3 +269,28 @@ class PageTest(TestCase):
         self.client.force_login(SuperUserFactory())
         response = self.client.get(reverse("camera:index"))
         self.assertContains(response, event.name)
+
+
+class CatalogTest(TestCase):
+    def setUp(self):
+        self.client.force_login(UserFactory())
+
+    def test_lendable_stock_text(self):
+        for stock, verb in [("0.50", "is"), ("1.00", "is"), ("1.50", "are")]:
+            with self.subTest(stock=stock):
+                material = MaterialFactory(
+                    stock_value="5.00", lendable_stock_value=stock, lendable=True
+                )
+                response = self.client.get(
+                    reverse("catalog:material", args=[material.pk]),
+                    headers={"Accept-Language": "en"},
+                )
+                self.assertRegex(
+                    response.content.decode(), rf"\(of which [^)]* {verb} lendable\)"
+                )
+
+    def test_list_has_no_script_from_description(self):
+        MaterialFactory(description="<p>Rope</p><script>steal()</script>")
+        response = self.client.get(reverse("catalog:catalog"))
+        self.assertContains(response, "Rope")
+        self.assertNotContains(response, "steal()")

@@ -1,3 +1,5 @@
+from math import ceil
+
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
@@ -120,6 +122,13 @@ class Material(models.Model):
         return " ".join(parts).strip()
 
     lendable_stock.fget.short_description = _("lendable stock")
+
+    @property
+    def lendable_stock_count(self):
+        """
+        Returns a whole number for choosing between singular and plural
+        """
+        return ceil(self.lendable_stock_value or 0)
 
     @property
     def sku(self):
