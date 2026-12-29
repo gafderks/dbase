@@ -2,9 +2,11 @@ from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
 from django.urls import reverse
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from mptt.fields import TreeManyToManyField
 
+from booking.html import sanitize_html
 from booking.models import Category, Location, RateClass
 
 
@@ -81,6 +83,13 @@ class Material(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def safe_description(self):
+        """
+        Returns the description without any HTML that could be harmful
+        """
+        return mark_safe(sanitize_html(self.description))
 
     @property
     def stock(self):

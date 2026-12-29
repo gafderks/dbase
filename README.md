@@ -80,6 +80,12 @@ Installation
    `/etc/apache2/sites-available/example.com.conf` and completing the variables at the top. Preferably setup SSL with 
    e.g. LetsEncrypt.
 
+Material descriptions
+---------------------
+Descriptions are sanitized when they are displayed or exported; the database keeps the
+original HTML. Run `python manage.py checkdescriptions` to list any HTML in the existing
+descriptions that is not displayed. The allowed HTML is defined in `booking/html.py`.
+
 Roadmap
 -------
 

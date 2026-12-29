@@ -65,7 +65,7 @@
   {% if object.description %}
     <div class="card-body pt-3 border-top">
       <div class="text-muted small">{% translate "Description" %}</div>
-      <div class="card-text material-description user-html">{{ object.description|safe }}</div>
+      <div class="card-text material-description user-html">{{ object.safe_description }}</div>
     </div>
   {% endif %}
   <ul class="list-group list-group-flush">

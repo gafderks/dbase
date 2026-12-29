@@ -13,7 +13,7 @@ def format_woocommerce(request, materials):
     response["Content-Disposition"] = 'attachment; filename="materials.csv"'
 
     def post_content(material):
-        content = material.description
+        content = material.safe_description
         if material.attachments.exists():
             list = [
                 f'<li><a href="{request.build_absolute_uri(att.attachment.url)}"'
