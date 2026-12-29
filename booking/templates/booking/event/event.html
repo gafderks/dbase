@@ -142,7 +142,7 @@
 {% endblock %}
 
 {% block scripts %}
-  {{ block.super }}
+  {# This script includes dbase/js/app, loading that as well breaks the dropdowns #}
   <script src="{% static "booking/js/app.min.js" %}" type="text/javascript"></script>
 {% endblock %}
 
