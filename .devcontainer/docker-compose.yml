@@ -10,7 +10,7 @@ services:
       DEBUG: "on"
       SECRET_KEY: local-only-secret-for-devcontainer
       DATABASE_URL: postgresql://dbase:dbase@database:5432/dbase
-      ALLOWED_HOSTS: localhost,127.0.0.1
+      ALLOWED_HOSTS: localhost,127.0.0.1,[::1]
       MEMCACHE_LOCATIONS: memcached:11211
       PIPENV_VENV_IN_PROJECT: "1"
     volumes:

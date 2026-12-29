@@ -9,7 +9,7 @@
       "args": ["runserver", "0.0.0.0:8000"],
       "django": true,
       "console": "integratedTerminal",
-      "env": { "DEBUG": "on" },
+      "env": { "DEBUG": "on", "ALLOWED_HOSTS": "localhost,127.0.0.1,[::1]" },
       "preLaunchTask": "Frontend: watch",
       "presentation": { "group": "1-run", "order": 1 }
     },
@@ -21,7 +21,11 @@
       "args": ["runserver", "0.0.0.0:8000"],
       "django": true,
       "console": "integratedTerminal",
-      "env": { "DEBUG": "on", "DEBUG_TOOLBAR": "on" },
+      "env": {
+        "DEBUG": "on",
+        "DEBUG_TOOLBAR": "on",
+        "ALLOWED_HOSTS": "localhost,127.0.0.1,[::1]"
+      },
       "preLaunchTask": "Frontend: watch",
       "presentation": { "group": "1-run", "order": 2 }
     },
