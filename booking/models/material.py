@@ -1,4 +1,3 @@
-from ckeditor.fields import RichTextField
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
@@ -18,10 +17,9 @@ def format_stock_value(val: float) -> str:
 
 class Material(models.Model):
     name = models.CharField(verbose_name=_("name"), max_length=150, unique=True)
-    description = RichTextField(
+    description = models.TextField(
         verbose_name=_("description"),
         blank=True,
-        config_name="basic_ckeditor",
         help_text=_(
             "Additional information about the material. Displayed in the shop."
         ),

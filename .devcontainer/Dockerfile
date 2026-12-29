@@ -24,8 +24,7 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-RUN python -m pip install --no-cache-dir pipenv==2026.10.3 wheel==0.48.0 \
-    && npm install --global gulp-cli@3.1.0
+RUN python -m pip install --no-cache-dir pipenv==2026.10.3 wheel==0.48.0
 
 RUN groupadd --gid 1000 vscode \
     && useradd --create-home --uid 1000 --gid 1000 --shell /bin/bash vscode \

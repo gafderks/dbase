@@ -47,7 +47,6 @@ CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
     "dbase",
-    "django_gulp",
     "booking.apps.BookingConfig",
     "catalog.apps.CatalogConfig",
     "users.apps.UsersConfig",
@@ -64,7 +63,6 @@ INSTALLED_APPS = [
     "adminsortable",
     "django.contrib.humanize",
     "sorl.thumbnail",
-    "ckeditor",
     "django_filters",
     "rules.apps.AutodiscoverRulesConfig",
     "mptt",
@@ -210,29 +208,6 @@ AUTH_USER_MODEL = "users.User"
 LOCALE_PATHS = [BASE_DIR / "dbase" / "locale"]
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = env("DATA_UPLOAD_MAX_MEMORY_SIZE")
-
-CKEDITOR_BASEPATH = STATIC_URL + "ckeditor/ckeditor/"
-CKEDITOR_CONFIGS = {
-    "basic_ckeditor": {
-        "toolbar": "basic_ckeditor",
-        "toolbar_basic_ckeditor": [
-            [
-                "Bold",
-                "Italic",
-                "Underline",
-                "-",
-                "RemoveFormat",
-            ],
-            ["NumberedList", "BulletedList", "-", "Image", "Youtube", "HorizontalRule"],
-            ["Link", "Unlink"],
-            ["Undo", "Redo"],
-            ["Source"],
-        ],
-        "extraPlugins": ["youtube"],
-        "removePlugins": ["iframe"],
-        "allowedContent": True,
-    }
-}
 
 INTERNAL_IPS = ["127.0.0.1", "localhost"]
 

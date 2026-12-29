@@ -1,3 +1,4 @@
+import $ from 'jquery';
 import PartOfDay from './partofday.js';
 import Game from './game.js';
 import { ScrollSpy } from 'bootstrap';

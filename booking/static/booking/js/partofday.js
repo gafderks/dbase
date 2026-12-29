@@ -1,3 +1,4 @@
+import $ from 'jquery';
 import Game from './game.js';
 import List from './list.js';
 

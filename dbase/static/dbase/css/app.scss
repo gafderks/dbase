@@ -5,9 +5,9 @@
 @use 'footer';
 
 // Bootstrap
-@import 'bootstrap/dist/css/bootstrap.css';
+@import url('bootstrap/dist/css/bootstrap.css');
 // Bootstrap toggle
-@import 'bootstrap5-toggle/css/bootstrap5-toggle.min.css';
+@import url('bootstrap5-toggle/css/bootstrap5-toggle.min.css');
 
 
 /* Used in login page */

@@ -22,8 +22,6 @@ RUN mkdir -p /etc/apt/keyrings && \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-RUN npm install -g gulp-cli@3.1.0
-
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV DOCKER_BUILD=1
@@ -37,11 +35,11 @@ RUN PIPENV_VENV_IN_PROJECT=1 pipenv install --deploy
 COPY ./package-lock.json .
 COPY ./package.json .
 
-RUN npm ci --omit=dev && \
-    npx update-browserslist-db@latest
+RUN npm ci --omit=dev
 
 COPY . .
 
+RUN npm run build
 RUN SECRET_KEY=dummy pipenv run python ./manage.py collectstatic --noinput
 
 ###########

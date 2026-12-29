@@ -5,17 +5,14 @@
   "workspaceFolder": "/workspaces/dbase",
   "shutdownAction": "stopCompose",
   "updateRemoteUserUID": true,
-  "forwardPorts": [8000, 3000],
+  "forwardPorts": [8000],
   "portsAttributes": {
     "8000": {
       "label": "Django development server",
       "onAutoForward": "openBrowser"
-    },
-    "3000": {
-      "label": "Gulp BrowserSync"
     }
   },
-  "postCreateCommand": "pipenv install --dev --deploy && npm ci && gulp build && pipenv run python manage.py migrate && pipenv run python manage.py collectstatic --noinput",
+  "postCreateCommand": "pipenv install --dev --deploy && npm ci && npm run build && pipenv run python manage.py migrate && pipenv run python manage.py collectstatic --noinput",
   "customizations": {
     "vscode": {
       "extensions": [

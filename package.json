@@ -4,41 +4,26 @@
   "type": "module",
   "license": "Apache-2.0",
   "repository": "https://github.com/gafderks/dbase",
+  "scripts": {
+    "build": "node build.js",
+    "watch": "node build.js --watch",
+    "lint": "eslint ."
+  },
   "dependencies": {
-    "@babel/core": "^7.29.21",
-    "@babel/preset-env": "^7.29.20",
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@popperjs/core": "^2.11.8",
-    "@rollup/plugin-alias": "^6.1.0",
-    "@rollup/plugin-babel": "^7.2.1",
-    "@rollup/plugin-commonjs": "^29.1.2",
-    "@rollup/plugin-inject": "^5.1.0",
-    "@rollup/plugin-node-resolve": "^16.1.0",
-    "autoprefixer": "^10.7.1",
-    "bloodhound-js": "^1.2.3",
     "bootstrap": "^5.3.9",
     "bootstrap5-toggle": "^5.5.1",
-    "browser-sync": "^3.0.4",
-    "ckeditor-youtube-plugin": "^2.1.19",
-    "core-js": "^3.52.0",
     "corejs-typeahead": "^1.3.4",
-    "cssnano": "^9.9.0",
-    "del": "^9.0.1",
-    "gulp": "^5.0.1",
-    "gulp-dart-sass": "^1.1.0",
-    "gulp-postcss": "^10.0.0",
-    "gulp-rename": "^2.1.0",
-    "gulp-sourcemaps": "^3.0.0",
-    "gulp-terser": "^2.1.0",
+    "esbuild": "^0.28.2",
     "jquery": "^4.1.0",
-    "merge-stream": "^2.0.0",
-    "postcss": "^8.5.35",
-    "postcss-import": "^17.0.1",
-    "rollup": "^4.71.1",
-    "vinyl": "^3.0.1"
+    "sass": "^2.3.0",
+    "tinymce": "^8.12.0",
+    "tinymce-i18n": "^26.12.21"
   },
   "devDependencies": {
-    "eslint": "^10.17.0"
-  },
-  "browserslist": "> 0.5%, last 2 versions, Firefox ESR, not dead"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  }
 }

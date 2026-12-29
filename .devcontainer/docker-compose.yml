@@ -19,7 +19,6 @@ services:
       - python-venv-vscode:/workspaces/dbase/.venv
     ports:
       - "8000:8000"
-      - "3000:3000"
     depends_on:
       database:
         condition: service_healthy

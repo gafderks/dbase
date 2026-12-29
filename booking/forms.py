@@ -17,6 +17,7 @@ from booking.models import (
     Booking,
     RateClass,
 )
+from booking.widgets import RichTextWidget
 
 
 class MaterialForm(forms.ModelForm):
@@ -25,6 +26,7 @@ class MaterialForm(forms.ModelForm):
     class Meta:
         model = Material
         fields = "__all__"
+        widgets = {"description": RichTextWidget}
 
     def __init__(self, *args, **kwargs):
         super(MaterialForm, self).__init__(*args, **kwargs)

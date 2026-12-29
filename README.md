@@ -32,7 +32,7 @@ container installs the Python and npm development dependencies, builds frontend
 assets, prepares the database, and collects static files on first creation.
 
 The application source is mounted into the development container. Django and
-Gulp run from that editable source, while PostgreSQL and Memcached run as
+the frontend build run from that editable source, while PostgreSQL and Memcached run as
 separate Compose services. Start the Django development server in the
 container's terminal:
 
@@ -40,8 +40,9 @@ container's terminal:
 pipenv run python manage.py runserver 0.0.0.0:8000
 ```
 
-Build frontend assets with `gulp build`. To watch for changes and use
-BrowserSync, start Django as above and run `gulp dev` in a second terminal.
+Build frontend assets with `npm run build`. To rebuild them on every change, run
+`npm run watch` in a second terminal and refresh the page. Check the scripts with
+`npm run lint`.
 Create a local administrator with
 `pipenv run python manage.py createsuperuser`.
 
@@ -68,7 +69,8 @@ Installation
    ```
 4. Copy the file `.env.example` to `.env` and fill in the settings.
 5. Activate the virtual environment with `pipenv shell`.
-6. Collect static files using `(dbase) $ python manage.py collectstatic`
+6. Build the frontend with `npm ci && npm run build` (requires Node.js 24) and collect static files using
+   `(dbase) $ python manage.py collectstatic`
 7. Compile the translation files using `(dbase) $ python manage.py compilemessages`
 8. Load the database configuration with `(dbase) $ python manage.py migrate`
 9. Create a superuser account using `(dbase) $ python manage.py createsuperuser`
