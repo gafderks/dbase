@@ -1,4 +1,5 @@
 from django.http import HttpResponse
+from django.middleware.gzip import GZipMiddleware
 
 
 class HealthCheckMiddleware:
@@ -16,3 +17,15 @@ class HealthCheckMiddleware:
         if request.path == self.PATH:
             return HttpResponse("OK", content_type="text/plain")
         return self.get_response(request)
+
+
+class CompressionMiddleware(GZipMiddleware):
+    """
+    Compresses pages and API responses. Uploaded files are streamed and are left alone,
+    as most of them are images that are compressed already.
+    """
+
+    def process_response(self, request, response):
+        if response.streaming:
+            return response
+        return super().process_response(request, response)

@@ -94,7 +94,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "dbase.middleware.HealthCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # Compresses static files itself
+    "dbase.middleware.CompressionMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -107,7 +108,11 @@ if DEBUG:
     INSTALLED_APPS += ["django_extensions"]
     if DEBUG_TOOLBAR:
         INSTALLED_APPS += ["debug_toolbar"]
-        MIDDLEWARE = ["debug_toolbar.middleware.DebugToolbarMiddleware", *MIDDLEWARE]
+        # The toolbar cannot be added to a page that is compressed already
+        MIDDLEWARE.insert(
+            MIDDLEWARE.index("dbase.middleware.CompressionMiddleware") + 1,
+            "debug_toolbar.middleware.DebugToolbarMiddleware",
+        )
 
 ROOT_URLCONF = "dbase.urls"
 

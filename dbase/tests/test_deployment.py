@@ -1,3 +1,4 @@
+import gzip
 from pathlib import Path
 
 from django.conf import settings
@@ -73,3 +74,28 @@ class FilesTest(SimpleTestCase):
 class TestIsolationTest(SimpleTestCase):
     def test_uploaded_files_are_not_used(self):
         self.assertNotIn(settings.BASE_DIR, Path(settings.MEDIA_ROOT).parents)
+
+
+class CompressionTest(TestCase):
+    GZIP = {"Accept-Encoding": "gzip, deflate, br"}
+
+    def test_compresses_pages(self):
+        response = self.client.get("/users/login/", headers=self.GZIP)
+        self.assertEqual(response["Content-Encoding"], "gzip")
+        self.assertIn("Accept-Encoding", response["Vary"])
+        self.assertIn(b"</html>", gzip.decompress(response.content))
+
+    def test_does_not_compress_without_browser_support(self):
+        response = self.client.get("/users/login/")
+        self.assertNotIn("Content-Encoding", response)
+        self.assertIn(b"</html>", response.content)
+
+    @override_settings(SERVE_MEDIA=True)
+    def test_does_not_compress_uploaded_files(self):
+        file = Path(settings.MEDIA_ROOT) / "large.jpg"
+        file.write_bytes(b"image" * 1000)
+        self.addCleanup(file.unlink)
+        response = self.client.get("/media/large.jpg", headers=self.GZIP)
+        self.assertNotIn("Content-Encoding", response)
+        self.assertEqual(response["Content-Length"], "5000")
+        self.assertEqual(len(response.getvalue()), 5000)
