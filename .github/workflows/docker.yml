@@ -89,6 +89,9 @@ jobs:
           context: .
           load: true
           tags: ${{ env.NGINX_TEST_IMAGE }}
+      - name: Test nginx configuration
+        # The configuration refers to the host web, which does not exist here
+        run: docker run --rm --add-host web:127.0.0.1 "$NGINX_TEST_IMAGE" nginx -t
       - name: Publish web image
         uses: docker/build-push-action@v6
         with:
