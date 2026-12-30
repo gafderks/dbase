@@ -14,7 +14,6 @@
   | {{ current_event.name }} | {{ block.super }}
 {% endblock %}
 
-{% block body_attrs %}{{ block.super }} data-bs-spy="scroll" data-bs-target="#scroll_pills" data-bs-offset="100"{% endblock %}
 {% block body_class %}{% has_perm 'booking.book_on_event' user current_event as can_book_on_event %}{{ block.super }} {% if can_book_on_event %}editable{% endif %}{% endblock %}
 
 {% block content %}
