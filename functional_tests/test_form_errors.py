@@ -95,10 +95,12 @@ class FormErrorsTest(FunctionalTest):
         form = f"#game{game_id} form.booking-form-create"
         for number in [1, 2, 3]:
             self.field(form, "material").send_keys("Beschui", Keys.ENTER)
-            # The toggle is switched off again after every booking
+            # The checkbox is cleared again after every booking
             self.assertFalse(self.field(form, "workweek").is_selected())
             if number < 3:
-                self.browser.find_element(By.CSS_SELECTOR, f"{form} .toggle").click()
+                self.browser.find_element(
+                    By.CSS_SELECTOR, f"{form} .checkbox-field label"
+                ).click()
             self.submit(form, "amount", str(number))
             self.wait_for(
                 lambda: self.assertEqual(

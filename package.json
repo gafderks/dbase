@@ -13,7 +13,6 @@
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.9",
-    "bootstrap5-toggle": "^5.5.1",
     "esbuild": "^0.28.2",
     "sass": "^2.3.0",
     "tinymce": "^8.12.0",

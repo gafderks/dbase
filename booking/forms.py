@@ -338,11 +338,8 @@ class BookingForm(forms.ModelForm):
                 ),
                 Field(
                     "workweek",
+                    template="crispy/checkbox.html",
                     wrapper_class="col-auto px-1 mb-xl-0",
-                    template="crispy/floating-labels.html",
-                    data_toggle="toggle",
-                    data_on=__("Workweek"),
-                    data_off=__("No"),
                 ),
                 Field(
                     "comment",
@@ -376,11 +373,9 @@ class BookingForm(forms.ModelForm):
                 css_class="row mx-0",
             ),
         )
-        _("Material"), _("Choose a material"), _("Workweek"), _("No"), _(
-            "Choose a material"
-        ), _("Material not found..."), _(
-            'Click or press Enter to request "<em>{}</em>" anyway.'
-        ),
+        _("Material"), _("Choose a material"), _("Workweek"), _("Choose a material"), _(
+            "Material not found..."
+        ), _('Click or press Enter to request "<em>{}</em>" anyway.'),
 
     def clean(self):
         """

@@ -118,8 +118,8 @@ These alternatives were considered:
   HTTP errors, unlike `fetch`. The function `submit` sends a form or the request of a button.
 - `dbase/js/dom.js` has functions for creating elements and for the tooltips.
 
-jQuery is still in `package-lock.json`, because `bootstrap5-toggle` has it as a peer
-dependency. It is not part of our scripts.
+The workweek is a normal checkbox. It replaced the switch of `bootstrap5-toggle`, which
+needed its own script and installed jQuery.
 
 Points to watch when changing the scripts:
 

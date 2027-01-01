@@ -10,8 +10,8 @@ from users.tests.factories import SuperUserFactory
 FIND_OVERLAP = """
 const overlaps = [];
 for (const form of document.querySelectorAll('form.game-form, form.booking-form')) {
-  const boxes = [...form.querySelectorAll('input, select, .toggle, .btn')]
-    .filter(e => e.offsetParent && !e.closest('.toggle')?.contains(e.parentElement))
+  const boxes = [...form.querySelectorAll('input, select, .form-check-label, .btn')]
+    .filter(e => e.offsetParent)
     .map(e => [e.name || e.className, e.getBoundingClientRect()])
     .filter(([, box]) => box.width > 1 && box.height > 1);
   boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => {
@@ -22,6 +22,15 @@ for (const form of document.querySelectorAll('form.game-form, form.booking-form'
   }));
 }
 return [...new Set(overlaps)];
+"""
+
+# Returns whether the fields for a new booking are next to each other
+ARE_IN_ONE_ROW = """
+const form = document.querySelector('.booking-form-create');
+const fields = form.querySelectorAll('input:not([type=hidden]), .form-check-label');
+const middles = [...fields].map(e => e.getBoundingClientRect())
+  .map(box => (box.top + box.bottom) / 2);
+return Math.max(...middles) - Math.min(...middles) < 5;
 """
 
 
@@ -42,9 +51,11 @@ class LayoutTest(FunctionalTest):
                 self.browser.set_window_size(width, 900)
                 self.browser.get(self.live_server_url + event.get_absolute_url())
                 self.wait_for(
-                    lambda: self.assertCSSElementExists(".booking-form .toggle")
+                    lambda: self.assertCSSElementExists(".booking-form .checkbox-field")
                 )
                 self.assertEqual(self.browser.execute_script(FIND_OVERLAP), [])
+                if width == 1400:
+                    self.assertTrue(self.browser.execute_script(ARE_IN_ONE_ROW))
                 self.assertLessEqual(
                     self.browser.execute_script(
                         "return document.documentElement.scrollWidth"

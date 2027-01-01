@@ -1,7 +1,6 @@
 import Autocomplete from 'dbase/autocomplete';
 import { initTooltips, parseElement } from 'dbase/dom';
 import { request, submit } from 'dbase/request';
-import { initToggles, resetToggles } from './toggles.js';
 
 /* global gettext */
 
@@ -71,8 +70,6 @@ export default class Booking {
     });
     // Form reset button
     form.addEventListener('reset', () => this.toggleForm());
-    // Initialize toggle controls
-    initToggles(form);
   }
 
   /**
@@ -182,7 +179,7 @@ export default class Booking {
     for (const field of form.querySelectorAll('[name=amount], [name=comment]')) {
       field.value = '';
     }
-    resetToggles(form);
+    form.querySelector('[name=workweek]').checked = false;
     autocomplete.reset();
     // Move cursor to the material field
     form.querySelector('.material-autocomplete').focus();
@@ -197,7 +194,6 @@ export default class Booking {
         event.preventDefault();
         Booking.create(form, game);
       });
-      initToggles(form);
     }
     return form;
   }
