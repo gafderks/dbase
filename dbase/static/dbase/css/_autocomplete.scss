@@ -131,6 +131,13 @@ span.twitter-typeahead {
 			color: $color_5;
 		}
 	}
+	.tt-dataset-custom .tt-suggestion {
+		// This sentence does not fit on a small screen otherwise
+		@media (max-width: 767.98px) {
+			white-space: normal;
+			overflow-wrap: break-word;
+		}
+	}
 	.tt-dataset-materialaliases {
 		.tt-cursor {
 			.tt-suggestion-name {

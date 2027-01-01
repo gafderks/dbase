@@ -293,8 +293,8 @@ msgid "Material not found..."
 msgstr "Materiaal niet gevonden..."
 
 #: .\booking\forms.py:366
-msgid "Click to request \"<em>{}</em>\" anyway."
-msgstr "Klik om \"<em>{}</em>\" toch aan te vragen."
+msgid "Click or press Enter to request \"<em>{}</em>\" anyway."
+msgstr "Klik of druk op Enter om \"<em>{}</em>\" toch aan te vragen."
 
 #: .\booking\forms.py:380
 msgid "You must either choose a material or fill in a custom material."

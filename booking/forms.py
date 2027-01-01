@@ -324,7 +324,9 @@ class BookingForm(forms.ModelForm):
                     data_invalidmessage=__("Choose a material"),
                     data_allowcustom="true",
                     data_notfoundtext=__("Material not found..."),
-                    data_addcustomtext=__('Click to request "<em>{}</em>" anyway.'),
+                    data_addcustomtext=__(
+                        'Click or press Enter to request "<em>{}</em>" anyway.'
+                    ),
                     title=__("Material"),
                 ),
                 Field(
@@ -376,7 +378,9 @@ class BookingForm(forms.ModelForm):
         )
         _("Material"), _("Choose a material"), _("Workweek"), _("No"), _(
             "Choose a material"
-        ), _("Material not found..."), _('Click to request "<em>{}</em>" anyway.'),
+        ), _("Material not found..."), _(
+            'Click or press Enter to request "<em>{}</em>" anyway.'
+        ),
 
     def clean(self):
         """
