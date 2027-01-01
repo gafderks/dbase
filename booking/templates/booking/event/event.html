@@ -125,7 +125,7 @@
       <ul class="nav nav-pills card-header-pills flex-nowrap overflow-auto">
           {% for day in current_event.days %}
             <li class="nav-item">
-              <a class="nav-link {% if forloop.counter == 1 %}active{% endif %}"
+              <a class="nav-link"
                  href="#day{{ day.isoformat }}">{{ day|date:"l" }}</a>
             </li>
           {% endfor %}

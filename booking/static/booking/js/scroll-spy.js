@@ -38,7 +38,7 @@ function update() {
   const menuLinks = [...document.querySelectorAll('.day-nav .nav-link')];
   // The last sections may be too short to reach the top of the window
   const atBottom = isAtBottom();
-  const day = atBottom ? dayLinks.at(-1) : findCurrent(dayLinks) || dayLinks[0];
+  const day = atBottom ? dayLinks.at(-1) : findCurrent(dayLinks);
   const item = atBottom ? menuLinks.at(-1) : findCurrent(menuLinks);
   // Games and lists are in a menu below the link of their part of day
   const partOfDay = item?.parentElement.previousElementSibling;

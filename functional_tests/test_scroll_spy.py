@@ -58,15 +58,17 @@ class ScrollSpyTest(FunctionalTest):
             ]
 
         def check():
-            self.assertEqual(get_active("#scroll_pills"), [f"day{day.isoformat()}"])
+            self.assertEqual(
+                get_active("#scroll_pills"), [f"day{day.isoformat()}"] if day else []
+            )
             self.assertEqual(get_active(".day-nav"), list(menu_targets))
 
         self.wait_for(check)
 
     def test_game_view(self):
         self.open_page("booking:event_games_group", self.user.group.slug)
-        # Nothing has been scrolled yet
-        self.check_active(self.days[0])
+        # No day is highlighted until it has been reached
+        self.check_active(None)
 
         # The highlighted game is as readable as the highlighted day
         self.scroll_past(f"game{next(iter(self.games.values())).pk}")
@@ -93,6 +95,10 @@ class ScrollSpyTest(FunctionalTest):
                 self.check_active(
                     day, f"{day.isoformat()}{part_of_day}", f"game{game.pk}"
                 )
+
+        # Back at the top of the page
+        self.browser.execute_script("window.scrollTo({top: 0, behavior: 'instant'});")
+        self.check_active(None)
 
     def test_list_view(self):
         self.open_page("booking:event_list_group", "all")
