@@ -96,7 +96,7 @@ class EventViewPage(object):
     def _edit_booking(
         self, booking_id, amount, material_text, partial_material_text=None
     ):
-        self.test.check_if_typeahead_loaded()
+        self.test.check_if_materials_loaded()
         # Find the booking on the page
         booking = self.test.browser.find_element(
             By.CSS_SELECTOR, f'.booking[data-id="{booking_id}"]'

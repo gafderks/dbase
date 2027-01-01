@@ -71,7 +71,7 @@ class FormErrorsTest(FunctionalTest):
 
     def test_can_correct_booking(self):
         game_id = self.page.add_game(self.day, PartOfDay.MORNING, "Hide and seek")
-        self.check_if_typeahead_loaded()
+        self.check_if_materials_loaded()
         form = f"#game{game_id} form.booking-form-create"
         self.field(form, "material").send_keys("Beschui", Keys.ENTER)
 
@@ -91,7 +91,7 @@ class FormErrorsTest(FunctionalTest):
 
     def test_workweek_is_saved_for_every_booking(self):
         game_id = self.page.add_game(self.day, PartOfDay.MORNING, "Hide and seek")
-        self.check_if_typeahead_loaded()
+        self.check_if_materials_loaded()
         form = f"#game{game_id} form.booking-form-create"
         for number in [1, 2, 3]:
             self.field(form, "material").send_keys("Beschui", Keys.ENTER)

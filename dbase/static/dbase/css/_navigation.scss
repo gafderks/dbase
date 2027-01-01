@@ -6,14 +6,12 @@ nav.navbar .nav-link.active {
     background: #ddd;
 }
 
-.input-group .tt-input {
+.input-group .autocomplete > input {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
-.input-group span.twitter-typeahead {
-    position: relative;
-    -ms-flex: 1 1 auto;
+.input-group .autocomplete {
     flex: 1 1 auto;
     width: 1%;
     margin-bottom: 0;

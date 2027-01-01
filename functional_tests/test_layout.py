@@ -10,7 +10,7 @@ from users.tests.factories import SuperUserFactory
 FIND_OVERLAP = """
 const overlaps = [];
 for (const form of document.querySelectorAll('form.game-form, form.booking-form')) {
-  const boxes = [...form.querySelectorAll('input:not(.tt-hint), select, .toggle, .btn')]
+  const boxes = [...form.querySelectorAll('input, select, .toggle, .btn')]
     .filter(e => e.offsetParent && !e.closest('.toggle')?.contains(e.parentElement))
     .map(e => [e.name || e.className, e.getBoundingClientRect()])
     .filter(([, box]) => box.width > 1 && box.height > 1);

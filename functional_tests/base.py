@@ -113,9 +113,11 @@ class FunctionalTest(StaticLiveServerTestCase):
         return value
 
     @wait
-    def check_if_typeahead_loaded(self):
+    def check_if_materials_loaded(self):
         self.assertIsNotNone(
-            self.get_from_local_storage("__/booking/api/material?format=json__data")
+            self.get_from_local_storage(
+                "autocomplete:/booking/api/material?format=json"
+            )
         )
 
     def scroll_to(self, element):

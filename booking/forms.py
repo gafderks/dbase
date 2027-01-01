@@ -316,7 +316,7 @@ class BookingForm(forms.ModelForm):
                 Field(
                     "material",
                     wrapper_class="col-8 col-xl-3 px-1 mb-xl-0",
-                    css_class="typeahead-materials floating-label-size",
+                    css_class="material-autocomplete floating-label-size",
                     placeholder=__("Material") + "*",
                     autocomplete="off",
                     data_materialid=material_id,

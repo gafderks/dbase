@@ -75,7 +75,7 @@ class HomeViewTest(TestCase):
         # The search bar needs the script and the version of the materials
         self.assertContains(response, "catalog/js/app.min")
         self.assertEqual(
-            response.context["typeahead_thumbprint"],
+            response.context["materials_thumbprint"],
             material.last_modified.isoformat(),
         )
 

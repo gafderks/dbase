@@ -245,7 +245,7 @@ class CatalogMaterialTest(FunctionalTest):
         # Bob opens the event page
         self.browser.get(self.live_server_url + event.get_absolute_url())
 
-        self.check_if_typeahead_loaded()
+        self.check_if_materials_loaded()
 
         # Bob clicks the search bar and enters the name of the material
         search_input = self.browser.find_element(By.ID, "navSearch")
@@ -288,7 +288,7 @@ class CatalogMaterialTest(FunctionalTest):
 
         catalog_view_page = CatalogViewPage(self)
 
-        self.check_if_typeahead_loaded()
+        self.check_if_materials_loaded()
 
         # Bob clicks the search bar and enters the name of the material
         search_input = self.browser.find_element(By.ID, "navSearch")
@@ -329,7 +329,7 @@ class CatalogMaterialTest(FunctionalTest):
         self.browser.get(self.live_server_url)
         self.assertCSSElementExists("main .alert")
 
-        self.check_if_typeahead_loaded()
+        self.check_if_materials_loaded()
 
         # Bob enters the name of the material in the search bar
         search_input = self.browser.find_element(By.ID, "navSearch")

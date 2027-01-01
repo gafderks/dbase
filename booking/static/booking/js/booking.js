@@ -74,9 +74,9 @@ export default class Booking {
   }
 
   _attachFormEvents() {
-    // Init Typeahead
+    // Init autocomplete
     const $bookingForm = this._$elem.find('form.booking-form');
-    this._autocomplete = Autocomplete.getAutocomplete($bookingForm.find('.typeahead-materials'));
+    this._autocomplete = Autocomplete.getAutocomplete($bookingForm.find('.material-autocomplete').get(0));
     // Attach update method to update button
     $bookingForm.on('submit', e => {
       e.preventDefault();
@@ -159,14 +159,8 @@ export default class Booking {
     const $trigger = $(trigger);
     const form_data = $trigger.serializeArray();
     if (form_data.length) {
-      if (this._autocomplete.selectedItem.id === this._autocomplete.selectedItem.name) {
-        // Custom item
-        form_data.find(input => input.name === 'material').value = '';
-        form_data.find(input => input.name === 'custom_material').value = this._autocomplete.selectedItem.name;
-      } else {
-        // Set the material to the selected item
-        form_data.find(input => input.name === 'material').value = this._autocomplete.selectedItem.id;
-        form_data.find(input => input.name === 'custom_material').value = '';
+      for (const [name, value] of Object.entries(this._autocomplete.formValues)) {
+        form_data.find(input => input.name === name).value = value;
       }
     }
     $.ajax({
@@ -182,7 +176,6 @@ export default class Booking {
           const selectedItem = this._autocomplete.selectedItem;
           this._attachFormEvents();
           this._autocomplete.selectedItem = selectedItem;
-          this._autocomplete.validate();
         } else {
           if ($trigger.hasClass('booking-form-update')) {
             const $newBooking = $(data['booking_html']);
@@ -205,16 +198,10 @@ export default class Booking {
   static create(trigger, game) {
     const $trigger = $(trigger);
     const form_data = $trigger.serializeArray();
-    const autocomplete = Autocomplete.getAutocomplete($trigger.find('.typeahead-materials'));
+    const autocomplete = Autocomplete.getAutocomplete($trigger.find('.material-autocomplete').get(0));
     if (form_data.length) {
-      if (autocomplete.selectedItem.id === autocomplete.selectedItem.name) {
-        // Custom item
-        form_data.find(input => input.name === 'material').value = '';
-        form_data.find(input => input.name === 'custom_material').value = autocomplete.selectedItem.name;
-      } else {
-        // Set the material to the selected item
-        form_data.find(input => input.name === 'material').value = autocomplete.selectedItem.id;
-        form_data.find(input => input.name === 'custom_material').value = '';
+      for (const [name, value] of Object.entries(autocomplete.formValues)) {
+        form_data.find(input => input.name === name).value = value;
       }
     }
     $.ajax({
@@ -228,9 +215,8 @@ export default class Booking {
           $trigger.replaceWith(data['form_html']);
           // The form now shows the errors, make it work like the previous one
           const $form = Booking.initCreateBookingForm(game);
-          const newAutocomplete = Autocomplete.getAutocomplete($form.find('.typeahead-materials'));
+          const newAutocomplete = Autocomplete.getAutocomplete($form.find('.material-autocomplete').get(0));
           newAutocomplete.selectedItem = autocomplete.selectedItem;
-          newAutocomplete.validate();
         } else {
           // Construct new booking and add it to the game
           const newBooking = new Booking($(data['booking_html']), game);
@@ -240,7 +226,7 @@ export default class Booking {
           resetToggles($trigger);
           autocomplete.reset();
           // Move cursor to the material field
-          $trigger.find('.typeahead-materials').focus();
+          $trigger.find('.material-autocomplete').trigger('focus');
         }
       },
       error: function (jqXHR, textStatus, errorThrown) {
@@ -252,7 +238,11 @@ export default class Booking {
 
   static initCreateBookingForm(game) {
     const $form = game.elem.find('.booking-form-create');
-    Autocomplete.getAutocomplete($form.find('.typeahead-materials'));
+    if ($form.length === 0) {
+      // The user may not add bookings
+      return $form;
+    }
+    Autocomplete.getAutocomplete($form.find('.material-autocomplete').get(0));
     $form.on('submit', e => {
       e.preventDefault();
       Booking.create(e.currentTarget, game);

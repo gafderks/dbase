@@ -33,7 +33,7 @@ class EditBookingTest(FunctionalTest):
             self.live_server_url
             + reverse("booking:event_list_group", args=[event.slug, "all"])
         )
-        self.check_if_typeahead_loaded()
+        self.check_if_materials_loaded()
 
     def find(self, selector):
         return self.browser.find_element(By.CSS_SELECTOR, f"{self.row} {selector}")
