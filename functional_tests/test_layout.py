@@ -29,6 +29,8 @@ class LayoutTest(FunctionalTest):
     def test_booking_forms_fit(self):
         user = SuperUserFactory()
         event = EventFactory(
+            # A long random name does not fit in the navigation
+            name="Summer camp",
             booking_end=now() + timedelta(days=1),
             privileged_booking_end=now() + timedelta(days=2),
         )
