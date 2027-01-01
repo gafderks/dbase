@@ -1,3 +1,4 @@
+import { hideTooltips } from 'dbase/dom';
 import Game from './game.js';
 import List from './list.js';
 
@@ -46,6 +47,7 @@ export default class PartOfDay {
     }
     // Sort the games in this._games on the order
     this._games.sort((a, b) => a.order - b.order);
+    hideTooltips(this._elem);
     // Update the games in the DOM
     for (const [i, game] of this._games.entries()) {
       game.updateMoveButtons(i > 0, i < this._games.length - 1);

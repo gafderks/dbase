@@ -21,3 +21,13 @@ export function initTooltips(container) {
     Tooltip.getOrCreateInstance(elem);
   }
 }
+
+/**
+ * Hides the tooltips in the container. Call this before moving the container in the DOM:
+ * the browser may not report that the mouse or the focus left, so they would stay open.
+ */
+export function hideTooltips(container) {
+  for (const elem of container.querySelectorAll('[data-bs-toggle="tooltip"]')) {
+    Tooltip.getInstance(elem)?.hide();
+  }
+}
