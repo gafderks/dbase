@@ -165,17 +165,34 @@ export default class Autocomplete {
         }
       }
     );
-    this._$elem.on('typeahead:select', (ev, suggestion) => {
+    // Completing the text with Tab or the right arrow key selects the suggestion as well
+    this._$elem.on('typeahead:select typeahead:autocomplete', (ev, suggestion) => {
       if (suggestion.material !== undefined) {
         suggestion = suggestion.material;
         this._$elem.typeahead('val', suggestion.name);
       }
       this._selected = suggestion;
-      if (this._$elem.data('bsTarget')) {
+      if (ev.type === 'typeahead:select' && this._$elem.data('bsTarget')) {
         this.openModal(this._$elem.data('bsTarget'));
       }
       this.validate();
     });
+    this._$elem.on('input', () => this._onTextChanged());
+  }
+
+  /**
+   * Prevents saving the selected material if the text shows something else.
+   */
+  _onTextChanged() {
+    if (this._initial.id === undefined) {
+      // Nothing needs to be selected in the search field of the navigation
+      return;
+    }
+    if (this._selected.id !== '' && this._$elem.val() === String(this._selected.name)) {
+      this.validate();
+    } else {
+      this.invalidate();
+    }
   }
 
   static getAutocomplete($elem) {

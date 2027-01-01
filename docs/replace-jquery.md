@@ -1,16 +1,16 @@
 # Replacing jQuery and the material autocomplete
 
-Status on 29 December 2026: step 1 is done, the other steps are not started.
+Status on 1 January 2027: step 1 is done and step 2 partly, the other steps are not started.
 
 This document describes the plan for removing jQuery from the frontend, starting with the
 material autocomplete. Two sets of bugs were found during the investigation: the dropdowns, which are
-fixed, and the autocomplete, which steps 2 and 3 cover.
+fixed, and the autocomplete. One of its bugs is left, see step 2.
 
 ## Summary
 
 1. Fix the dropdowns by loading Bootstrap once per page. (Done)
-2. Add browser tests for the autocomplete, including its current bugs.
-3. Replace `corejs-typeahead` with our own component. This also fixes those bugs.
+2. Add browser tests for the autocomplete, including its current bugs. (Partly done)
+3. Replace `corejs-typeahead` with our own component. This also fixes the last bug.
 4. Replace the jQuery AJAX calls with a small `fetch` helper.
 5. Convert the remaining scripts one at a time and remove jQuery.
 
@@ -60,24 +60,21 @@ their own script, such as the login page, keep using `dbase/js/app.min.js`.
 `functional_tests/test_dropdowns.py` tests the pickers and the filter panel. New pages with
 their own script must not use `{{ block.super }}` in the block `scripts` either.
 
-## Step 2: test the autocomplete
+## Step 2: test the autocomplete (partly done)
 
 The autocomplete is used in the booking forms and in the search field of the navigation.
-These results come from temporary browser tests, which are not in the repository:
+The form could save a different material than the one that was shown, if the text was changed
+without choosing a suggestion. This is fixed: the browser now asks to choose a material.
+`functional_tests/test_autocomplete.py` covers this and should keep passing in step 3.
 
 | Action | Result |
 |---|---|
-| Edit a booking, type the full name of another material, continue without choosing it | **Wrong:** the old material is saved |
-| Choose a material in a new booking, then type another name without choosing it | **Wrong:** the first material is saved |
-| Edit a booking and clear the material | **Wrong:** the old material is saved |
-| Type an unknown material and press Enter, or Down and Enter | **Wrong:** it is not chosen, so the booking cannot be saved |
+| Change or clear the text without choosing a material, in a new or existing booking | The browser asks to choose a material |
+| Type part of a name and press Enter, Tab or the right arrow key | The first suggestion is chosen |
 | Type an unknown material and click "request anyway" | Works |
-| Type part of a name and press Tab | Works |
+| Type an unknown material and press Enter, or Down and Enter | **Wrong:** it is not chosen, so the booking cannot be saved |
 
-The first three have the same cause: `Autocomplete` in `dbase/static/dbase/js/autocomplete.js`
-keeps the previous selection when the text changes. The user gets no warning.
-
-Add tests for all of these to `functional_tests`.
+Still to do: add a test for the last one. It is easiest to fix in step 3.
 
 ## Step 3: replace corejs-typeahead
 
