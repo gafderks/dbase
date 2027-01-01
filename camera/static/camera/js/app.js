@@ -1,7 +1,5 @@
 import 'dbase/app';
 
-import $ from 'jquery';
-
 import 'dbase/autocomplete';
 import { request } from 'dbase/request';
 import 'catalog/catalog-modal';
@@ -33,10 +31,10 @@ import 'catalog/catalog-modal';
   let currentMaterial = null;
 
   function startup() {
-    video = $('video')[0];
-    canvas = $('canvas')[0];
-    photo = $('.photo').find('img')[0];
-    startbutton = $('.camera-shutter')[0];
+    video = document.querySelector('video');
+    canvas = document.querySelector('canvas');
+    photo = document.querySelector('.photo img');
+    startbutton = document.querySelector('.camera-shutter');
 
     navigator.mediaDevices.getUserMedia({
       video: {
@@ -55,7 +53,7 @@ import 'catalog/catalog-modal';
 
     video.addEventListener('canplay', () => {
       if (!streaming) {
-        display_width = $('video').width();
+        display_width = video.clientWidth;
         display_height = video.videoHeight / (video.videoWidth/display_width);
 
         stream_width = video.videoWidth;
@@ -81,22 +79,12 @@ import 'catalog/catalog-modal';
       ev.preventDefault();
     }, false);
 
-    $('.camera-back').on('click', () => {
-      showCamera();
-    });
+    document.querySelector('.camera-back').addEventListener('click', showCamera);
 
-    let materials = [];
-    $('.material-item').each((i, elem) => {
-      const material = {
-        $elem: $(elem),
-        id: $(elem).data('id'),
-        name: $(elem).data('name'),
-        idx: i
-      };
-      materials.push(material);
-      $(elem).on('click', () => {
-        setMaterial(material);
-      });
+    const materials = [...document.querySelectorAll('.material-item')].map((elem, idx) => {
+      const material = { id: elem.dataset.id, name: elem.dataset.name, idx };
+      elem.addEventListener('click', () => setMaterial(material));
+      return material;
     });
     currentMaterial = materials[0];
 
@@ -106,9 +94,9 @@ import 'catalog/catalog-modal';
       showCamera();
     }
 
-    $('.camera-skip').on('click', () => nextMaterial());
+    document.querySelector('.camera-skip').addEventListener('click', nextMaterial);
 
-    $('.camera-save').on('click', async () => {
+    document.querySelector('.camera-save').addEventListener('click', async () => {
       try {
         await request('/camera/upload', {
           method: 'POST',
@@ -129,7 +117,7 @@ import 'catalog/catalog-modal';
 
   function setMaterial(material) {
     currentMaterial = material;
-    $('.camera-material strong').text(material.name);
+    document.querySelector('.camera-material strong').textContent = material.name;
   }
 
   // Fill the photo with an indication that none has been
@@ -166,13 +154,13 @@ import 'catalog/catalog-modal';
   }
 
   function showPhoto() {
-    $('.photo').removeClass('d-none');
-    $('.camera').addClass('d-none');
+    document.querySelector('.photo').classList.remove('d-none');
+    document.querySelector('.camera').classList.add('d-none');
   }
 
   function showCamera() {
-    $('.photo').addClass('d-none');
-    $('.camera').removeClass('d-none');
+    document.querySelector('.photo').classList.add('d-none');
+    document.querySelector('.camera').classList.remove('d-none');
   }
 
   // Set up our event listener to run the startup process

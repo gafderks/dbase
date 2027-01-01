@@ -1,34 +1,24 @@
-import $ from 'jquery';
-import { Tooltip } from 'bootstrap';
+import { initTooltips } from 'dbase/dom';
 import { request } from 'dbase/request';
 
 const catalogModal = document.getElementById('catalogModal');
+const body = catalogModal.querySelector('.modal-body');
+// The loading spinner
+const initialContent = body.innerHTML;
 
-catalogModal.addEventListener('show.bs.modal', async function(event) {
-  // try to retrieve catalogUrl from relatedTarget attribute, for Autocomplete initiator
-  let catalogUrl = event.relatedTarget.catalogUrl;
-  if (catalogUrl === undefined) {
-    // retrieve catalog from DOM data attribute
-    catalogUrl = $(event.relatedTarget).data('catalog-item');
-  }
-  const $modal = $(catalogModal);
+catalogModal.addEventListener('show.bs.modal', async event => {
+  // An Autocomplete passes the material, other initiators are elements with an attribute
+  const catalogUrl = event.relatedTarget.catalogUrl ?? event.relatedTarget.dataset.catalogItem;
   try {
     const response = await request(catalogUrl);
-    $modal.find('.modal-body').html(await response.text());
-    $modal.find('.modal-body [data-bs-toggle="tooltip"]').each((i, elem) => {
-      Tooltip.getOrCreateInstance(elem);
-    });
+    body.innerHTML = await response.text();
+    initTooltips(body);
   } catch (error) {
     console.error('The material could not be loaded', error);
   }
 });
 
-catalogModal.addEventListener('hidden.bs.modal', function() {
+catalogModal.addEventListener('hidden.bs.modal', () => {
   // remove the material card from the modal and show the loading spinner again
-  const $modal = $(catalogModal);
-  $modal.find('.modal-body').html(`<div class="d-flex justify-content-center">
-      <div class="spinner-grow text-secondary m-5" role="status">
-        <span class="visually-hidden">${$modal.data('loading')}</span>
-      </div>
-    </div>`);
+  body.innerHTML = initialContent;
 });

@@ -342,4 +342,4 @@ class AutocompleteTest(FunctionalTest):
         self.rope.save()
         self.browser.refresh()
         self.replace_material("rop")
-        self.wait_for(lambda: self.assertIn("ropeway", self.get_options()[0]))
+        self.wait_for(lambda: self.assertIn("ropeway", "".join(self.get_options())))

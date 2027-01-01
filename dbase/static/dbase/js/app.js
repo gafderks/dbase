@@ -1,13 +1,7 @@
-import $ from 'jquery';
-import { Tooltip } from 'bootstrap';
 import '@fortawesome/fontawesome-free/js/regular';
 import '@fortawesome/fontawesome-free/js/solid';
 import '@fortawesome/fontawesome-free/js/fontawesome';
 
-window.$ = window.jQuery = $;
+import { initTooltips } from './dom.js';
 
-$(function () {
-  $('[data-bs-toggle="tooltip"]').each((i, elem) => {
-    Tooltip.getOrCreateInstance(elem);
-  });
-});
+document.addEventListener('DOMContentLoaded', () => initTooltips(document));

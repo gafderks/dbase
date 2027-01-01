@@ -103,3 +103,14 @@ class EditBookingTest(FunctionalTest):
                 self.find(".show-md .edit-booking").get_attribute("class"),
             )
         )
+
+    def test_checkbox_keeps_status(self):
+        checkbox = f"#check-booking-{self.booking.pk}"
+        self.find(checkbox).click()
+        self.open_form()
+        self.submit_amount("5")
+        self.wait_for_amount("5")
+        self.assertTrue(self.find(checkbox).is_selected())
+        self.find(checkbox).click()
+        self.browser.refresh()
+        self.assertFalse(self.find(checkbox).is_selected())

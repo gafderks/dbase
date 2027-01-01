@@ -1,13 +1,20 @@
-import $ from 'jquery';
-import { Tooltip } from 'bootstrap';
+import { createElement, initTooltips, parseElement } from 'dbase/dom';
 import BookingContainer from './booking-container.js';
 
 /* global gettext, ngettext */
 
+function createText(className, text, title) {
+  const elem = createElement('div', `text-truncate ${className}`, text);
+  elem.title = title;
+  elem.dataset.bsToggle = 'tooltip';
+  elem.dataset.bsPlacement = 'left';
+  return elem;
+}
+
 export default class List extends BookingContainer {
 
-  constructor($elem, partOfDay) {
-    super($elem, partOfDay);
+  constructor(elem) {
+    super(elem);
     this._groupOverlappingBookings();
     this._attachEvents();
   }
@@ -27,43 +34,23 @@ export default class List extends BookingContainer {
     this._regroupBookings();
   }
 
+  /**
+   * Returns the successive bookings of the same material, if there is more than one.
+   */
   _findOverlappingBookings() {
-    const result = [];
-    let prev = null;
-    let duplicates = [];
-
-    for (let booking of this._bookings) {
+    const sets = [];
+    for (const booking of this._bookings) {
       // Skip bookings of custom materials
-      if (booking.material_id === '') {
+      if (!booking.materialId) {
         continue;
       }
-      // If the previous is null (holds for first booking): add to duplicates and continue
-      if (prev === null) {
-        duplicates.push(booking);
-        prev = booking;
-        continue;
-      }
-      // If the booking is different from the previous booking: no more duplicates
-      if (booking.material_id !== prev.material_id) {
-        // If the duplicates are more than one, add to the result
-        if (duplicates.length > 1) {
-          result.push(duplicates);
-        }
-        // Add this booking to the duplicates.
-        duplicates = [booking];
+      if (sets.at(-1)?.[0].materialId === booking.materialId) {
+        sets.at(-1).push(booking);
       } else {
-        // If the booking is the same as the previous: add duplicate
-        duplicates.push(booking);
+        sets.push([booking]);
       }
-      prev = booking;
     }
-
-    // For last booking check if duplicates are more than one, add to the result
-    if (duplicates.length > 1) {
-      result.push(duplicates);
-    }
-
-    return result;
+    return sets.filter(set => set.length > 1);
   }
 
   _regroupBookings() {
@@ -73,86 +60,81 @@ export default class List extends BookingContainer {
 
   _ungroupBookings() {
     // Show booking duplicates again
-    this._$elem.find('.booking-duplicate').removeClass('booking-duplicate d-none').addClass('d-flex');
+    for (const elem of this._elem.querySelectorAll('.booking-duplicate')) {
+      elem.classList.remove('booking-duplicate', 'd-none');
+      elem.classList.add('d-flex');
+    }
     // Remove handlers
-    this._$elem.find('.booking-duplicate-handler').remove();
+    this._elem.querySelectorAll('.booking-duplicate-handler').forEach(elem => elem.remove());
   }
 
   _groupOverlappingBookings() {
-    const duplicates_sets = this._findOverlappingBookings();
-    for (let duplicates_set of duplicates_sets) {
-      // Prepare the texts that should go on the handler
-      // Total number of materials
-      const amounts = duplicates_set.map(booking => booking.amount);
-      let total_amounts;
-      if (amounts.some(isNaN)) {
-        // Show dots if some of the amounts is not numerical
-        total_amounts = '...';
-      } else {
-        // Sum the amounts
-        total_amounts = amounts.reduce((a, b) => a + b, 0);
-      }
-      // Number of games
-      const num_games = new Set(duplicates_set.map(booking => booking.game_id)).size;
-      // Number of groups
-      const groups = new Set(duplicates_set.map(booking => booking.group_id));
-      // Text for number of groups
-      let groups_text = '';
-      if (groups.size > 0 && !groups.has(undefined)) {
-        groups_text = `${groups.size} ${ngettext('group', 'groups', groups.size)}, `;
-      }
-      // Text for total number of materials
-      const bookings_text = `${duplicates_set.length} ${gettext('bookings')}`;
-      // Text for number of groups plus number of games
-      const games_text = `${groups_text}${num_games} ${ngettext('game', 'games', num_games)}`;
-      // Text for stock
-      const stock = duplicates_set[0].stock;
-      const stock_placeholder = stock ? `${gettext('Stock')}: ${stock}` : '';
-      const stock_text = stock ? `<i class="fa-solid fa-store"></i> ${stock}` : '';
-      const duplicate_bar = $('<tr>').addClass('booking booking-duplicate-handler d-flex flex-wrap')
-        .append(
-          $('<td>').addClass('booking-duplicate-dir col-auto ps-md-3 ps-sm-2 d-flex align-items-center')
-            .html('<i class="fa-regular fa-folder fa-fw"></i><i class="fa-regular fa-folder-open fa-fw"></i>'),
-          duplicates_set[0].elem.find('.booking-material').clone(),
-          stock ?
-            $('<td>').addClass('col-2')
-              .append(
-                $('<div>').addClass('text-truncate').attr({
-                  'title': total_amounts, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'left'
-                }).text(total_amounts),
-                $('<div>').addClass('small text-muted text-truncate').attr({
-                  'title': stock_placeholder, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'left'
-                }).html(stock_text),
-              ) :
-            $('<td>').addClass('d-flex align-items-center col-2').text(total_amounts),
-          $('<td>').addClass('col-4 col-md')
-            .append(
-              $('<div>').addClass('text-truncate').attr({
-                'title': bookings_text, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'left'
-              }).text(bookings_text),
-              $('<div>').addClass('small text-muted text-truncate').attr({
-                'title': games_text, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'left'
-              }).text(games_text),
-            )
-        ).on('click',
-          ev => {
-            $(ev.currentTarget).toggleClass('open');
-            for (let duplicate of duplicates_set) {
-              duplicate.elem.toggleClass('d-flex d-none');
-            }
-          }
-        );
-      // remove label relationship
-      duplicate_bar.find('label').attr('for', '');
-      // remove material modal
-      duplicate_bar.find('[data-bs-target="#catalogModal"]').removeAttr('data-bs-target data-bs-toggle data-catalog-item role');
-      duplicates_set[0].elem.before(duplicate_bar);
-      duplicate_bar.find('[data-bs-toggle="tooltip"]').each((i, elem) => {
-        Tooltip.getOrCreateInstance(elem);
-      });
-      for (let duplicate of duplicates_set) {
-        duplicate.elem.addClass('booking-duplicate d-none').removeClass('d-flex');
+    for (const duplicates of this._findOverlappingBookings()) {
+      duplicates[0].elem.before(this._createHandler(duplicates));
+      for (const { elem } of duplicates) {
+        elem.classList.add('booking-duplicate', 'd-none');
+        elem.classList.remove('d-flex');
       }
     }
+  }
+
+  /**
+   * Creates the row that shows the totals, and opens and closes the group of bookings.
+   */
+  _createHandler(duplicates) {
+    const count = property => new Set(duplicates.map(booking => booking[property])).size;
+
+    // Total number of materials, shows dots if some of the amounts is not numerical
+    const amount = duplicates.reduce((total, booking) => total + booking.amount, 0);
+    const amountText = Number.isNaN(amount) ? '...' : String(amount);
+    const bookingsText = `${duplicates.length} ${gettext('bookings')}`;
+    const numGames = count('gameId');
+    let gamesText = `${numGames} ${ngettext('game', 'games', numGames)}`;
+    // The group is only known if the list contains all groups
+    if (duplicates.every(booking => booking.groupId !== undefined)) {
+      const numGroups = count('groupId');
+      gamesText = `${numGroups} ${ngettext('group', 'groups', numGroups)}, ${gamesText}`;
+    }
+
+    const { elem, stock } = duplicates[0];
+    const material = elem.querySelector('.booking-material').cloneNode(true);
+    // Remove the link to the material popup
+    for (const link of material.querySelectorAll('[data-bs-target="#catalogModal"]')) {
+      for (const name of ['data-bs-target', 'data-bs-toggle', 'data-catalog-item', 'role']) {
+        link.removeAttribute(name);
+      }
+    }
+
+    let amountCell;
+    if (stock && stock !== '0') {
+      const stockElem = createText('small text-muted', ` ${stock}`, `${gettext('Stock')}: ${stock}`);
+      stockElem.prepend(parseElement('<i class="fa-solid fa-store"></i>'));
+      amountCell = createElement('td', 'col-2', createText('', amountText, amountText), stockElem);
+    } else {
+      amountCell = createElement('td', 'd-flex align-items-center col-2', amountText);
+    }
+
+    const handler = createElement('tr', 'booking booking-duplicate-handler d-flex flex-wrap',
+      createElement('td',
+        'booking-duplicate-dir col-auto ps-md-3 ps-sm-2 d-flex align-items-center',
+        parseElement('<i class="fa-regular fa-folder fa-fw"></i>'),
+        parseElement('<i class="fa-regular fa-folder-open fa-fw"></i>')
+      ),
+      material,
+      amountCell,
+      createElement('td', 'col-4 col-md',
+        createText('', bookingsText, bookingsText),
+        createText('small text-muted', gamesText, gamesText)
+      )
+    );
+    handler.addEventListener('click', () => {
+      handler.classList.toggle('open');
+      for (const { elem } of duplicates) {
+        elem.classList.toggle('d-flex');
+        elem.classList.toggle('d-none');
+      }
+    });
+    initTooltips(handler);
+    return handler;
   }
 }

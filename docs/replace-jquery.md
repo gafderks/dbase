@@ -1,8 +1,8 @@
 # Replacing jQuery and the material autocomplete
 
-Status on 1 January 2027: steps 1 to 4 are done, step 5 is not started.
+Status on 1 January 2027: all steps are done.
 
-This document describes the plan for removing jQuery from the frontend, starting with the
+This document describes how we removed jQuery from the frontend, starting with the
 material autocomplete. Two sets of bugs were found during the investigation: the dropdowns, which are
 fixed, and the autocomplete, which are fixed as well.
 
@@ -12,9 +12,7 @@ fixed, and the autocomplete, which are fixed as well.
 2. Fix the bugs of the autocomplete and add browser tests. (Done)
 3. Replace `corejs-typeahead` with our own component. (Done)
 4. Replace the jQuery AJAX calls with a small `fetch` helper. (Done)
-5. Convert the remaining scripts one at a time and remove jQuery.
-
-Steps 1 to 3 are worthwhile by themselves. Steps 4 and 5 are optional cleanup.
+5. Convert the remaining scripts and remove jQuery. (Done)
 
 ## Step 1: fix the dropdowns (done)
 
@@ -114,19 +112,23 @@ These alternatives were considered:
 - The arrow keys do not change the text until a suggestion is chosen.
 - The rest of the name is not shown in grey behind the text anymore.
 
-## Steps 4 and 5: remove jQuery
+## Steps 4 and 5: remove jQuery (done)
 
-There are six `$.ajax` calls and one `$.get`. Replace them with one `fetch` helper that adds
-the CSRF token, as `ajax_csrf.js` does now. Then convert the other scripts one at a time.
+- `dbase/js/request.js` has the function `request`, that adds the CSRF token and fails on
+  HTTP errors, unlike `fetch`. The function `submit` sends a form or the request of a button.
+- `dbase/js/dom.js` has functions for creating elements and for the tooltips.
 
-Points to watch:
+jQuery is still in `package-lock.json`, because `bootstrap5-toggle` has it as a peer
+dependency. It is not part of our scripts.
 
-- `fetch` does not fail on HTTP errors, so check `response.ok`.
-- `.data()` converts values to numbers and booleans, `dataset` always returns text. This can
-  break comparisons and sorting.
-- jQuery ignores elements that do not exist, `querySelector` returns `null`.
+Points to watch when changing the scripts:
 
-jQuery 4 is a current version, so there is no hurry. Users will not notice this part.
+- `dataset` always returns text, while the server returns ids as numbers. Convert them
+  before comparing or sorting.
+- `querySelector` returns `null` if the element does not exist, for example because the
+  user has no permission to edit.
+- `event.currentTarget` is empty once the event has been handled, so keep a reference to the
+  element for later.
 
 ## Checking the result
 

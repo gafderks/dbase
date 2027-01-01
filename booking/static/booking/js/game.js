@@ -1,35 +1,24 @@
-import $ from 'jquery';
+import { parseElement } from 'dbase/dom';
 import { submit } from 'dbase/request';
 import Booking from './booking.js';
 import BookingContainer from './booking-container.js';
 
 export default class Game extends BookingContainer {
 
-  constructor($elem, partOfDay, id, order) {
-    super($elem, partOfDay);
-    this._id = id || $elem.data('id');
-    this._order = order || $elem.data('order');
+  constructor(elem, partOfDay) {
+    super(elem);
+    this._partOfDay = partOfDay;
+    this._partOfDayCode = elem.dataset.partOfDayCode;
+    // The server returns the ids as numbers
+    this._id = Number(elem.dataset.id);
+    // After changing the order, sortGames needs to be called
+    this.order = Number(elem.dataset.order);
     Booking.initCreateBookingForm(this);
     this._attachEvents();
   }
 
-  _populateFromDOM() {
-    super._populateFromDOM();
-    this.order = this._$elem.data('order') || this._order;
-  }
-
   get id() {
     return this._id;
-  }
-
-  get order() {
-    return this._order;
-  }
-
-  set order(i) {
-    // Requires manually calling sortGames
-    this._order = i;
-    this._$elem.data('order', i);
   }
 
   set partOfDayCode(code) {
@@ -46,114 +35,108 @@ export default class Game extends BookingContainer {
   }
 
   _attachFormEvents() {
+    const form = this._elem.querySelector('form.game-form');
     // Attach update method to update button
-    this._$elem.find('form.game-form').on('submit', e => {
-      e.preventDefault();
-      this.update(e.currentTarget);
+    form?.addEventListener('submit', event => {
+      event.preventDefault();
+      this.update(form);
     });
     // Form reset button
-    this._$elem.find('form.game-form').on('reset', () => this.toggleForm());
+    form?.addEventListener('reset', () => this.toggleForm());
   }
 
   _attachEvents() {
     super._attachEvents();
     // Attach move method to move buttons
-    this._$elem.find('.btn.move-game').on('click', e => {
-      e.preventDefault();
-      this.update(e.currentTarget);
-    });
+    for (const button of this._elem.querySelectorAll('.btn.move-game')) {
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        this.update(button);
+      });
+    }
     this._attachFormEvents();
     // Card edit button
-    this._$elem.find('.btn.edit-game').on('click', () => this.toggleForm());
+    this._elem.querySelector('.btn.edit-game')
+      ?.addEventListener('click', () => this.toggleForm());
     // Card delete button
-    this._$elem.find('.delete-game').on('click', e => {
-      const $modal = $('#deleteGameModal');
-      const gameName = this._$elem.find('.game-name').text();
-      $modal.find('.game-name').text(gameName.trim());
-      $modal.find('.confirm-delete').off('click').on('click', () => this.update(e.currentTarget));
+    const deleteButton = this._elem.querySelector('.delete-game');
+    deleteButton?.addEventListener('click', () => {
+      const modal = document.getElementById('deleteGameModal');
+      const gameName = this._elem.querySelector('.game-name').textContent;
+      modal.querySelector('.game-name').textContent = gameName.trim();
+      // This replaces the handler of the previous game
+      modal.querySelector('.confirm-delete').onclick = () => this.update(deleteButton);
     });
   }
 
   toggleForm() {
-    this._$elem.find('.card-header').toggleClass('display-form');
+    this._elem.querySelector('.card-header').classList.toggle('display-form');
   }
 
   static initCreateGameForm(day) {
-    const $form = day.elem.find('.game-form-create');
-    $form.on('submit', e => {
-      e.preventDefault();
-      Game.create(e.currentTarget, day);
+    const form = day.elem.querySelector('.game-form-create');
+    form?.addEventListener('submit', event => {
+      event.preventDefault();
+      Game.create(form, day);
     });
-    return $form;
   }
 
-  static async create(trigger, day) {
-    const $trigger = $(trigger);
-    const data = await submit(trigger);
+  static async create(form, day) {
+    const data = await submit(form);
     if (!data) {
       return;
     }
-    if (!(data['success'])) {
-      $trigger.replaceWith(data['form_html']);
+    if (!data.success) {
+      form.replaceWith(parseElement(data.form_html));
       Game.initCreateGameForm(day);
-    } else {
-      // Construct new game and add it to the part of day
-      const newGame = new Game($(data['game_html']));
-      newGame._partOfDay = day.getPartOfDay(newGame._partOfDayCode).addGame(newGame);
-      // Reset the form
-      $trigger.find('[name=name], [name=location]').val('');
-      // Move cursor to the name field
-      $trigger.find('[name=name]').focus();
-      day.sortGames(data['order'], newGame);
-      day.updateNavigation(data['nav_html']);
+      return;
     }
-
+    // Construct new game and add it to the part of day
+    const newGame = new Game(parseElement(data.game_html));
+    newGame._partOfDay = day.getPartOfDay(newGame._partOfDayCode).addGame(newGame);
+    // Reset the form
+    for (const field of form.querySelectorAll('[name=name], [name=location]')) {
+      field.value = '';
+    }
+    // Move cursor to the name field
+    form.querySelector('[name=name]').focus();
+    day.sortGames(data.order, newGame);
+    day.updateNavigation(data.nav_html);
   }
 
   async update(trigger) {
-    const $trigger = $(trigger);
     const data = await submit(trigger);
     if (!data) {
       return;
     }
-    if (!(data['success'])) {
-      $trigger.replaceWith(data['form_html']);
+    if (!data.success) {
+      trigger.replaceWith(parseElement(data.form_html));
       this._attachFormEvents();
       return;
     }
-    if ($trigger.hasClass('game-form-update')) {
-      const $newGame = $(data['game_html']);
-      this._$elem.replaceWith($newGame);
-      this._$elem = $newGame;
-      this._populateFromDOM();
+    const day = this._partOfDay.day;
+    if (trigger.classList.contains('game-form-update')) {
+      const newElem = parseElement(data.game_html);
+      this._elem.replaceWith(newElem);
+      this._elem = newElem;
+      this.order = Number(newElem.dataset.order);
+      this.partOfDayCode = newElem.dataset.partOfDayCode;
       this._attachEvents();
       Booking.initCreateBookingForm(this);
-    } else if ($trigger.hasClass('delete-game')) {
-      this.delete();
+    } else if (trigger.classList.contains('delete-game')) {
+      this._partOfDay.removeGame(this);
     }
-    this._partOfDay.day.updateNavigation(data['nav_html']);
-    this._partOfDay.day.sortGames(data['order'], this);
+    day.updateNavigation(data.nav_html);
+    day.sortGames(data.order, this);
   }
 
-  delete() {
-    this._$elem.remove();
-    this._partOfDay.removeGame(this);
-  }
-
-  allowMove() {
-    this._$elem.find('.btn.move-game').removeClass('disabled');
-  }
-
-  denyMoveUp() {
-    this._$elem.find('.btn.move-game-up').addClass('disabled');
-  }
-
-  denyMoveDown() {
-    this._$elem.find('.btn.move-game-down').addClass('disabled');
+  updateMoveButtons(canMoveUp, canMoveDown) {
+    this._elem.querySelector('.btn.move-game-up')?.classList.toggle('disabled', !canMoveUp);
+    this._elem.querySelector('.btn.move-game-down')?.classList.toggle('disabled', !canMoveDown);
   }
 
   scrollTo() {
-    this._$elem[0].scrollIntoView({
+    this._elem.scrollIntoView({
       behavior: 'smooth',
       block: 'start'
     });
