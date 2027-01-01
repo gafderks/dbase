@@ -274,3 +274,9 @@ body:not(.editable) {
     }
 }
 
+@media print {
+    // The navigation next to the day is not printed
+    .day > .col-lg-9 {
+        width: 100%;
+    }
+}

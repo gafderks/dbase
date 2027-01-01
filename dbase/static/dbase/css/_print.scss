@@ -1,0 +1,42 @@
+// Bootstrap 5 no longer includes the print styles of Bootstrap 4, so they are defined here.
+@media print {
+  *, *::before, *::after, .shadow {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  // The browser scales the page to the paper. An A3 page is wide enough for the desktop layout.
+  @page {
+    size: a3;
+  }
+
+  body, .container {
+    min-width: 992px !important;
+  }
+
+  // Controls are of no use on paper
+  .navbar, .footer, .tooltip, .editor {
+    display: none !important;
+  }
+
+  .badge {
+    border: 1px solid #000 !important;
+  }
+
+  // Firefox leaves large gaps when it repeats the header of our tables on every page
+  thead {
+    display: table-row-group;
+  }
+
+  tr, img {
+    break-inside: avoid;
+  }
+
+  h1, h2, h3, h4, h5, h6, .card-header {
+    break-after: avoid;
+  }
+
+  tbody tr:first-child {
+    break-before: avoid;
+  }
+}
