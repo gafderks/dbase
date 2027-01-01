@@ -1,6 +1,6 @@
 # Replacing jQuery and the material autocomplete
 
-Status on 1 January 2027: steps 1 to 3 are done, the other steps are not started.
+Status on 1 January 2027: steps 1 to 4 are done, step 5 is not started.
 
 This document describes the plan for removing jQuery from the frontend, starting with the
 material autocomplete. Two sets of bugs were found during the investigation: the dropdowns, which are
@@ -11,7 +11,7 @@ fixed, and the autocomplete, which are fixed as well.
 1. Fix the dropdowns by loading Bootstrap once per page. (Done)
 2. Fix the bugs of the autocomplete and add browser tests. (Done)
 3. Replace `corejs-typeahead` with our own component. (Done)
-4. Replace the jQuery AJAX calls with a small `fetch` helper.
+4. Replace the jQuery AJAX calls with a small `fetch` helper. (Done)
 5. Convert the remaining scripts one at a time and remove jQuery.
 
 Steps 1 to 3 are worthwhile by themselves. Steps 4 and 5 are optional cleanup.

@@ -1,4 +1,5 @@
 import $ from 'jquery';
+import { submit } from 'dbase/request';
 import Booking from './booking.js';
 import BookingContainer from './booking-container.js';
 
@@ -86,70 +87,52 @@ export default class Game extends BookingContainer {
     return $form;
   }
 
-  static create(trigger, day) {
+  static async create(trigger, day) {
     const $trigger = $(trigger);
-    $.ajax({
-      url: $trigger.attr('action') || $trigger.data('action'),
-      cache: 'false',
-      dataType: 'json',
-      type: $trigger.attr('method') || $trigger.data('method'),
-      data: $trigger.serialize(),
-      success: (data) => {
-        if (!(data['success'])) {
-          $trigger.replaceWith(data['form_html']);
-          Game.initCreateGameForm(day);
-        } else {
-          // Construct new game and add it to the part of day
-          const newGame = new Game($(data['game_html']));
-          newGame._partOfDay = day.getPartOfDay(newGame._partOfDayCode).addGame(newGame);
-          // Reset the form
-          $trigger.find('[name=name], [name=location]').val('');
-          // Move cursor to the name field
-          $trigger.find('[name=name]').focus();
-          day.sortGames(data['order'], newGame);
-          day.updateNavigation(data['nav_html']);
-        }
-      },
-      error: function (jqXHR, textStatus, errorThrown) {
-        console.log(textStatus);
-        console.log(errorThrown);
-      }
-    });
+    const data = await submit(trigger);
+    if (!data) {
+      return;
+    }
+    if (!(data['success'])) {
+      $trigger.replaceWith(data['form_html']);
+      Game.initCreateGameForm(day);
+    } else {
+      // Construct new game and add it to the part of day
+      const newGame = new Game($(data['game_html']));
+      newGame._partOfDay = day.getPartOfDay(newGame._partOfDayCode).addGame(newGame);
+      // Reset the form
+      $trigger.find('[name=name], [name=location]').val('');
+      // Move cursor to the name field
+      $trigger.find('[name=name]').focus();
+      day.sortGames(data['order'], newGame);
+      day.updateNavigation(data['nav_html']);
+    }
 
   }
 
-  update(trigger) {
+  async update(trigger) {
     const $trigger = $(trigger);
-    $.ajax({
-      url: $trigger.attr('action') || $trigger.data('action'),
-      cache: 'false',
-      dataType: 'json',
-      type: $trigger.attr('method') || $trigger.data('method'),
-      data: $trigger.serialize(),
-      success: (data) => {
-        if (!(data['success'])) {
-          $trigger.replaceWith(data['form_html']);
-          this._attachFormEvents();
-          return;
-        }
-        if ($trigger.hasClass('game-form-update')) {
-          const $newGame = $(data['game_html']);
-          this._$elem.replaceWith($newGame);
-          this._$elem = $newGame;
-          this._populateFromDOM();
-          this._attachEvents();
-          Booking.initCreateBookingForm(this);
-        } else if ($trigger.hasClass('delete-game')) {
-          this.delete();
-        }
-        this._partOfDay.day.updateNavigation(data['nav_html']);
-        this._partOfDay.day.sortGames(data['order'], this);
-      },
-      error: (jqXHR, textStatus, errorThrown) => {
-        console.log(textStatus);
-        console.log(errorThrown);
-      }
-    });
+    const data = await submit(trigger);
+    if (!data) {
+      return;
+    }
+    if (!(data['success'])) {
+      $trigger.replaceWith(data['form_html']);
+      this._attachFormEvents();
+      return;
+    }
+    if ($trigger.hasClass('game-form-update')) {
+      const $newGame = $(data['game_html']);
+      this._$elem.replaceWith($newGame);
+      this._$elem = $newGame;
+      this._populateFromDOM();
+      this._attachEvents();
+      Booking.initCreateBookingForm(this);
+    } else if ($trigger.hasClass('delete-game')) {
+      this.delete();
+    }
+    this._partOfDay.day.updateNavigation(data['nav_html']);
+    this._partOfDay.day.sortGames(data['order'], this);
   }
 
   delete() {

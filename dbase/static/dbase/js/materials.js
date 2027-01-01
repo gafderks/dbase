@@ -5,6 +5,8 @@
  * again after a day, or when a material was changed.
  */
 
+import { request } from './request.js';
+
 /* global materialsUrl, materialAliasesUrl, materialsThumbprint */
 
 const MAX_AGE = 24 * 60 * 60 * 1000;
@@ -70,10 +72,7 @@ class Source {
   }
 
   async _request(url) {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Status ${response.status}`);
-    }
+    const response = await request(url);
     const items = await response.json();
     this._setItems(items);
     writeStorage(url, items);

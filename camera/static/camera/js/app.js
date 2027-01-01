@@ -2,8 +2,8 @@ import 'dbase/app';
 
 import $ from 'jquery';
 
-import 'dbase/ajax_csrf';
 import 'dbase/autocomplete';
+import { request } from 'dbase/request';
 import 'catalog/catalog-modal';
 
 (function() {
@@ -108,18 +108,20 @@ import 'catalog/catalog-modal';
 
     $('.camera-skip').on('click', () => nextMaterial());
 
-    $('.camera-save').on('click', () => {
-      $.ajax({
-        type: 'POST',
-        url: '/camera/upload',
-        data: { 
-          image: canvas.toDataURL('image/png'),
-          material: currentMaterial.id
-        }
-      }).done(() => {
-        nextMaterial();
-      });
-
+    $('.camera-save').on('click', async () => {
+      try {
+        await request('/camera/upload', {
+          method: 'POST',
+          data: new URLSearchParams({
+            image: canvas.toDataURL('image/png'),
+            material: currentMaterial.id
+          })
+        });
+      } catch (error) {
+        console.error('The photo could not be saved', error);
+        return;
+      }
+      nextMaterial();
     });
 
     clearphoto();

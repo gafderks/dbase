@@ -1,9 +1,10 @@
 import $ from 'jquery';
 import { Tooltip } from 'bootstrap';
+import { request } from 'dbase/request';
 
 const catalogModal = document.getElementById('catalogModal');
 
-catalogModal.addEventListener('show.bs.modal', function(event) {
+catalogModal.addEventListener('show.bs.modal', async function(event) {
   // try to retrieve catalogUrl from relatedTarget attribute, for Autocomplete initiator
   let catalogUrl = event.relatedTarget.catalogUrl;
   if (catalogUrl === undefined) {
@@ -11,12 +12,15 @@ catalogModal.addEventListener('show.bs.modal', function(event) {
     catalogUrl = $(event.relatedTarget).data('catalog-item');
   }
   const $modal = $(catalogModal);
-  $.get(catalogUrl, function(data) {
-    $modal.find('.modal-body').html($(data));
+  try {
+    const response = await request(catalogUrl);
+    $modal.find('.modal-body').html(await response.text());
     $modal.find('.modal-body [data-bs-toggle="tooltip"]').each((i, elem) => {
       Tooltip.getOrCreateInstance(elem);
     });
-  });
+  } catch (error) {
+    console.error('The material could not be loaded', error);
+  }
 });
 
 catalogModal.addEventListener('hidden.bs.modal', function() {

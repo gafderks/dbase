@@ -1,6 +1,7 @@
 import $ from 'jquery';
 import { Tooltip } from 'bootstrap';
 import Autocomplete from 'dbase/autocomplete';
+import { request, submit } from 'dbase/request';
 import { initToggles, resetToggles } from './toggles.js';
 
 /* global gettext */
@@ -91,7 +92,7 @@ export default class Booking {
   /**
    * Shows the form, and loads it first if this is the first time.
    */
-  _openForm() {
+  async _openForm() {
     const showForm = () => {
       // The field contains the id of the material, this changes it to the name. It also
       // removes changes that were canceled.
@@ -106,16 +107,21 @@ export default class Booking {
     const $buttons = $elem.find('.btn.edit-booking');
     // Prevents loading the form twice
     $buttons.addClass('disabled');
-    $.ajax({ url: $elem.data('form-url'), dataType: 'json' })
-      .done(data => {
-        $elem.find('td.booking-form').html(data['form_html']);
-        this._attachFormEvents();
-        showForm();
-      })
-      .fail(() => window.alert(
+    try {
+      const response = await request($elem.data('form-url'));
+      const data = await response.json();
+      $elem.find('td.booking-form').html(data['form_html']);
+      this._attachFormEvents();
+    } catch (error) {
+      console.error('The form could not be loaded', error);
+      window.alert(
         gettext('The form could not be loaded. Reload the page and try again.')
-      ))
-      .always(() => $buttons.removeClass('disabled'));
+      );
+      return;
+    } finally {
+      $buttons.removeClass('disabled');
+    }
+    showForm();
   }
 
   _attachEvents() {
@@ -155,85 +161,55 @@ export default class Booking {
     this._$elem.toggleClass('display-form');
   }
 
-  update(trigger) {
+  async update(trigger) {
     const $trigger = $(trigger);
-    const form_data = $trigger.serializeArray();
-    if (form_data.length) {
-      for (const [name, value] of Object.entries(this._autocomplete.formValues)) {
-        form_data.find(input => input.name === name).value = value;
+    const data = await submit(trigger, $trigger.is('form') ? this._autocomplete.formValues : {});
+    if (!data) {
+      return;
+    }
+    if (!(data['success'])) {
+      $trigger.replaceWith(data['form_html']);
+      // The form now shows the errors, make it work like the previous one
+      const selectedItem = this._autocomplete.selectedItem;
+      this._attachFormEvents();
+      this._autocomplete.selectedItem = selectedItem;
+    } else {
+      if ($trigger.hasClass('booking-form-update')) {
+        const $newBooking = $(data['booking_html']);
+        this._$elem.replaceWith($newBooking);
+        this._$elem = $newBooking;
+        this._attachEvents();
+        this._container.onBookingChanged(this);
+      } else if ($trigger.hasClass('delete-booking')) {
+        this.delete();
       }
     }
-    $.ajax({
-      url: $trigger.attr('action') || $trigger.data('action'),
-      cache: 'false',
-      dataType: 'json',
-      type: $trigger.attr('method') || $trigger.data('method'),
-      data: $.param(form_data),
-      success: data => {
-        if (!(data['success'])) {
-          $trigger.replaceWith(data['form_html']);
-          // The form now shows the errors, make it work like the previous one
-          const selectedItem = this._autocomplete.selectedItem;
-          this._attachFormEvents();
-          this._autocomplete.selectedItem = selectedItem;
-        } else {
-          if ($trigger.hasClass('booking-form-update')) {
-            const $newBooking = $(data['booking_html']);
-            this._$elem.replaceWith($newBooking);
-            this._$elem = $newBooking;
-            this._attachEvents();
-            this._container.onBookingChanged(this);
-          } else if ($trigger.hasClass('delete-booking')) {
-            this.delete();
-          }
-        }
-      },
-      error: (jqXHR, textStatus, errorThrown) => {
-        console.log(textStatus);
-        console.log(errorThrown);
-      }
-    });
   }
 
-  static create(trigger, game) {
+  static async create(trigger, game) {
     const $trigger = $(trigger);
-    const form_data = $trigger.serializeArray();
     const autocomplete = Autocomplete.getAutocomplete($trigger.find('.material-autocomplete').get(0));
-    if (form_data.length) {
-      for (const [name, value] of Object.entries(autocomplete.formValues)) {
-        form_data.find(input => input.name === name).value = value;
-      }
+    const data = await submit(trigger, autocomplete.formValues);
+    if (!data) {
+      return;
     }
-    $.ajax({
-      url: $trigger.attr('action') || $trigger.data('action'),
-      cache: 'false',
-      dataType: 'json',
-      type: $trigger.attr('method') || $trigger.data('method'),
-      data: $.param(form_data),
-      success: (data) => {
-        if (!(data['success'])) {
-          $trigger.replaceWith(data['form_html']);
-          // The form now shows the errors, make it work like the previous one
-          const $form = Booking.initCreateBookingForm(game);
-          const newAutocomplete = Autocomplete.getAutocomplete($form.find('.material-autocomplete').get(0));
-          newAutocomplete.selectedItem = autocomplete.selectedItem;
-        } else {
-          // Construct new booking and add it to the game
-          const newBooking = new Booking($(data['booking_html']), game);
-          game.addBooking(newBooking);
-          // Reset the form
-          $trigger.find('[name=amount], [name=comment]').val('');
-          resetToggles($trigger);
-          autocomplete.reset();
-          // Move cursor to the material field
-          $trigger.find('.material-autocomplete').trigger('focus');
-        }
-      },
-      error: function (jqXHR, textStatus, errorThrown) {
-        console.log(textStatus);
-        console.log(errorThrown);
-      }
-    });
+    if (!(data['success'])) {
+      $trigger.replaceWith(data['form_html']);
+      // The form now shows the errors, make it work like the previous one
+      const $form = Booking.initCreateBookingForm(game);
+      const newAutocomplete = Autocomplete.getAutocomplete($form.find('.material-autocomplete').get(0));
+      newAutocomplete.selectedItem = autocomplete.selectedItem;
+    } else {
+      // Construct new booking and add it to the game
+      const newBooking = new Booking($(data['booking_html']), game);
+      game.addBooking(newBooking);
+      // Reset the form
+      $trigger.find('[name=amount], [name=comment]').val('');
+      resetToggles($trigger);
+      autocomplete.reset();
+      // Move cursor to the material field
+      $trigger.find('.material-autocomplete').trigger('focus');
+    }
   }
 
   static initCreateBookingForm(game) {
