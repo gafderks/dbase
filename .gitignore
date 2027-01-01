@@ -159,6 +159,7 @@ local_settings.py
 .env
 db.sqlite3
 db.sqlite3.test
+db.test.sqlite3
 /demo/
 .idea
 
