@@ -13,7 +13,7 @@
   </td>
   <td class="booking-material booking-info col col-md-3">
     {% if booking.material %}
-      <a role="button" data-catalog-item="{% url 'catalog:material_modal' booking.material.pk %}" data-bs-toggle="modal" data-bs-target="#catalogModal" class="text-dark booking-name">
+      <a role="button" data-catalog-item="{% url 'catalog:material_modal' booking.material.pk %}" data-bs-toggle="modal" data-bs-target="#catalogModal" class="link-dark link-underline-opacity-0 link-underline-opacity-100-hover booking-name">
         {{ booking }}
       </a>
     {% else %}
@@ -40,14 +40,14 @@
       <td class="booking-game-group booking-info col-3 col-md-2" data-group-id="{{ booking.game.group.pk }}">
         <div class="text-truncate" title="{{ booking.game.group.name }}" data-bs-toggle="tooltip" data-bs-placement="left">{{ booking.game.group.name }}</div>
         <div class="booking-game small text-muted">
-          <a class="text-truncate" title="{{ booking.game.name }}" data-bs-toggle="tooltip" data-bs-placement="left" href="{% url "booking:event_games_group" booking.game.event.slug booking.game.group.slug %}#game{{ booking.game.pk }}">
+          <a class="link-primary link-underline-opacity-0 link-underline-opacity-100-hover text-truncate" title="{{ booking.game.name }}" data-bs-toggle="tooltip" data-bs-placement="left" href="{% url "booking:event_games_group" booking.game.event.slug booking.game.group.slug %}#game{{ booking.game.pk }}">
             {{ booking.game.name }}
           </a>
         </div>
       </td>
     {% else %}
       <td class="booking-game booking-info d-flex align-items-center col-3 col-md-2">
-        <a class="text-truncate" title="{{ booking.game.name }}" data-bs-toggle="tooltip" data-bs-placement="left" href="{% url "booking:event_games_group" booking.game.event.slug booking.game.group.slug %}#game{{ booking.game.pk }}">
+        <a class="link-primary link-underline-opacity-0 link-underline-opacity-100-hover text-truncate" title="{{ booking.game.name }}" data-bs-toggle="tooltip" data-bs-placement="left" href="{% url "booking:event_games_group" booking.game.event.slug booking.game.group.slug %}#game{{ booking.game.pk }}">
           {{ booking.game.name }}
         </a>
       </td>
@@ -62,16 +62,17 @@
       <div class="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
         <div class="btn-group me-2 d-print-none" role="group" aria-label="{% trans "Booking options" %}">
           <span data-bs-toggle="modal" data-bs-target="#deleteBookingModal" data-action="{% url 'booking:api:delete_booking' booking.id %}" class="delete-booking" data-method="post">
-            <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-danger rounded-end-0" title="{% trans "Delete" %}"><i class="fa-regular fa-trash-can"></i></a>
+            <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-danger rounded-end-0" title="{% trans "Delete" %}"><i class="fa-regular fa-trash-can fa-width-auto"></i></a>
           </span>
-          <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-secondary edit-booking" title="{% trans "Edit" %}"><i class="fa-solid fa-pen-to-square"></i></a>
+          <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-secondary edit-booking" title="{% trans "Edit" %}"><i class="fa-solid fa-pen-to-square fa-width-auto"></i></a>
         </div>
       </div>
     </div>
     {% endif %}
   </td>
+  {# On small screens the comment is below the material, without space in between #}
   {% spaceless %}
-  <td class="booking-comment booking-info text-truncate d-flex align-items-center col-md col-12 mt-n2 mt-md-0 small text-muted text-wrap flex-wrap">
+  <td class="booking-comment booking-info text-truncate d-flex align-items-center col-md col-12 {% if booking.comment %}pt-0 pt-md-1{% else %}py-0 py-md-1{% endif %} small text-muted text-wrap flex-wrap">
     {% if booking.comment %}
       <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans "Comment" %}">
         <i class="fa-regular fa-fw fa-comment text-secondary me-2 d-md-none"></i>
@@ -83,9 +84,9 @@
       <div class="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
         <div class="btn-group me-2 d-print-none" role="group" aria-label="{% trans "Booking options" %}">
           <span data-bs-toggle="modal" data-bs-target="#deleteBookingModal" data-action="{% url 'booking:api:delete_booking' booking.id %}" class="delete-booking" data-method="post">
-            <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-danger rounded-end-0" title="{% trans "Delete" %}"><i class="fa-regular fa-trash-can"></i></a>
+            <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-danger rounded-end-0" title="{% trans "Delete" %}"><i class="fa-regular fa-trash-can fa-width-auto"></i></a>
           </span>
-          <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-secondary edit-booking" title="{% trans "Edit" %}"><i class="fa-solid fa-pen-to-square"></i></a>
+          <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="bottom" class="btn btn-outline-secondary edit-booking" title="{% trans "Edit" %}"><i class="fa-solid fa-pen-to-square fa-width-auto"></i></a>
         </div>
       </div>
     </div>
@@ -99,10 +100,10 @@
       <td class="booking-admin-controls editor d-none col-12 small text-muted d-md-flex">
         <ul class="list-horizontal">
           {% if perms.booking.add_material %}
-            <li><a href="{% url 'admin:booking_material_add' %}?name={{ booking.custom_material|urlencode }}" class="text-secondary">{% trans "Create new material" %}</a></li>
+            <li><a href="{% url 'admin:booking_material_add' %}?name={{ booking.custom_material|urlencode }}" class="link-secondary link-underline-opacity-0 link-underline-opacity-100-hover">{% trans "Create new material" %}</a></li>
           {% endif %}
           {% if perms.booking.add_materialalias %}
-            <li><a href="{% url 'admin:booking_materialalias_add' %}?name={{ booking.custom_material|urlencode }}" class="text-secondary">{% trans "Create material alias" %}</a></li>
+            <li><a href="{% url 'admin:booking_materialalias_add' %}?name={{ booking.custom_material|urlencode }}" class="link-secondary link-underline-opacity-0 link-underline-opacity-100-hover">{% trans "Create material alias" %}</a></li>
           {% endif %}
         </ul>
       </td>
