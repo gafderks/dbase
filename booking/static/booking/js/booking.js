@@ -175,11 +175,10 @@ export default class Booking {
     }
     // Construct new booking and add it to the game
     game.addBooking(new Booking(parseElement(data.booking_html), game));
-    // Reset the form
+    // Reset the form, but keep the workweek for the next booking
     for (const field of form.querySelectorAll('[name=amount], [name=comment]')) {
       field.value = '';
     }
-    form.querySelector('[name=workweek]').checked = false;
     autocomplete.reset();
     // Move cursor to the material field
     form.querySelector('.material-autocomplete').focus();

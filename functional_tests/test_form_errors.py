@@ -89,18 +89,18 @@ class FormErrorsTest(FunctionalTest):
         self.assertEqual(booking.material.name, "beschuiten (rol)")
         self.assertEqual(booking.amount, "3")
 
-    def test_workweek_is_saved_for_every_booking(self):
+    def test_workweek_is_kept_for_next_booking(self):
         game_id = self.page.add_game(self.day, PartOfDay.MORNING, "Hide and seek")
         self.check_if_materials_loaded()
         form = f"#game{game_id} form.booking-form-create"
-        for number in [1, 2, 3]:
+        toggle = f"{form} .checkbox-field label"
+        self.assertFalse(self.field(form, "workweek").is_selected())
+        for number, workweek in enumerate([True, True, False, False], start=1):
             self.field(form, "material").send_keys("Beschui", Keys.ENTER)
-            # The checkbox is cleared again after every booking
-            self.assertFalse(self.field(form, "workweek").is_selected())
-            if number < 3:
-                self.browser.find_element(
-                    By.CSS_SELECTOR, f"{form} .checkbox-field label"
-                ).click()
+            # Only change the checkbox for the first and third booking
+            if number in [1, 3]:
+                self.browser.find_element(By.CSS_SELECTOR, toggle).click()
+            self.assertEqual(self.field(form, "workweek").is_selected(), workweek)
             self.submit(form, "amount", str(number))
             self.wait_for(
                 lambda: self.assertEqual(
@@ -112,5 +112,5 @@ class FormErrorsTest(FunctionalTest):
             )
         self.assertEqual(
             list(Booking.objects.order_by("pk").values_list("workweek", flat=True)),
-            [True, True, False],
+            [True, True, False, False],
         )
