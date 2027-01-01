@@ -1,12 +1,15 @@
+import threading
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.urls import reverse
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 
+from booking.api import material
 from booking.models import Booking, PartOfDay
 from booking.tests.factories import BookingFactory, EventFactory, GameFactory
-from booking.tests.factories import MaterialFactory
+from booking.tests.factories import MaterialAliasFactory, MaterialFactory
 from functional_tests.base import FunctionalTest
 from tests.utils import english
 from users.tests.factories import SuperUserFactory
@@ -21,6 +24,7 @@ class AutocompleteTest(FunctionalTest):
         self.browser.set_window_size(1400, 900)
         self.rope = MaterialFactory(name="rope", aliases=[])
         self.tent = MaterialFactory(name="tent (large)", aliases=[])
+        MaterialAliasFactory(name="marquee", material=self.tent)
         user = SuperUserFactory()
         event = EventFactory()
         self.game = GameFactory(
@@ -126,7 +130,7 @@ class AutocompleteTest(FunctionalTest):
         self.replace_material("ten", Keys.ARROW_RIGHT)
         self.check_saved(("tent (large)", "7"))
 
-    def test_custom_material(self):
+    def test_custom_material_with_mouse(self):
         self.use_create_form()
         self.replace_material("unicorn")
 
@@ -140,3 +144,91 @@ class AutocompleteTest(FunctionalTest):
 
         self.wait_for(choose_custom_material)
         self.check_saved(("rope", "1"), ("unicorn", "7"))
+
+    def test_custom_material_with_keyboard(self):
+        self.use_create_form()
+        expected = [("rope", "1")]
+        for name, keys in [
+            ("unicorn", [Keys.ENTER]),
+            ("dragon", [Keys.ARROW_DOWN, Keys.ENTER]),
+        ]:
+            with self.subTest(name=name):
+                self.replace_material(name, *keys)
+                expected.append((name, "7"))
+                self.check_saved(*expected)
+                # The form is empty again after saving
+                self.wait_for(
+                    lambda: self.assertEqual(
+                        self.field("material").get_attribute("value"), ""
+                    )
+                )
+        self.assertEqual(
+            list(
+                Booking.objects.exclude(pk=self.booking.pk)
+                .order_by("pk")
+                .values_list("material", "custom_material")
+            ),
+            [(None, "unicorn"), (None, "dragon")],
+        )
+
+    def test_edit_to_custom_material(self):
+        self.open_edit_form()
+        self.replace_material("unicorn", Keys.ENTER)
+        self.check_saved(("unicorn", "7"))
+        self.booking.refresh_from_db()
+        self.assertIsNone(self.booking.material)
+
+    def test_enter_prefers_alias_over_custom_material(self):
+        self.use_create_form()
+        self.replace_material("marq", Keys.ENTER)
+        self.assertEqual(self.field("material").get_attribute("value"), "tent (large)")
+        self.check_saved(("rope", "1"), ("tent (large)", "7"))
+
+    def test_search_does_not_offer_custom_material(self):
+        search = self.browser.find_element(By.ID, "navSearch")
+        search.send_keys("unicorn")
+        menu = search.find_element(By.XPATH, "..")
+        self.wait_for(lambda: self.assertIn("Material not found", menu.text))
+        self.assertNotIn("request", menu.text)
+        search.send_keys(Keys.ENTER)
+        self.assertFalse(
+            self.browser.find_element(By.ID, "catalogModal").is_displayed()
+        )
+
+    def test_suggestions_appear_after_loading(self):
+        may_respond = threading.Event()
+        self.addCleanup(may_respond.set)
+        format_json = material.format_json
+
+        def slow_format_json(*args):
+            may_respond.wait(20)
+            return format_json(*args)
+
+        self.use_create_form()
+        for text, name in [("rop", "rope"), ("unicorn", "unicorn")]:
+            with (
+                self.subTest(text=text),
+                patch.object(material, "format_json", slow_format_json),
+            ):
+                may_respond.clear()
+                self.browser.execute_script("window.localStorage.clear()")
+                self.browser.refresh()
+                self.field("material").send_keys(text, Keys.ENTER)
+                # It is not known yet whether this is a custom material
+                self.assertEqual(
+                    self.field("material").get_property("validationMessage"),
+                    "Choose a material",
+                )
+                may_respond.set()
+                self.wait_for(
+                    lambda: self.assertIn(
+                        name,
+                        self.browser.find_element(
+                            By.CSS_SELECTOR, f"{self.form} .tt-selectable"
+                        ).text,
+                    )
+                )
+                self.field("material").send_keys(Keys.ENTER)
+                self.assertEqual(
+                    self.field("material").get_property("validationMessage"), ""
+                )

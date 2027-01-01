@@ -25,6 +25,32 @@ export const materialaliasEngine = new Bloodhound({
   },
 });
 
+const loading = $.when(materialEngine.initialize(), materialaliasEngine.initialize());
+
+/**
+ * Creates a source of suggestions for typeahead. If the materials are still loading, the
+ * suggestions appear once that is done. For this, typeahead requires a function with
+ * three parameters.
+ * @param find function that returns the suggestions for a query
+ */
+const createSource = find => (query, sync, async) => {
+  if (loading.state() === 'pending') {
+    sync([]);
+    loading.always(() => async(find(query)));
+  } else {
+    sync(find(query));
+    // There are no more suggestions, this shows the message if nothing was found
+    async([]);
+  }
+};
+
+function search(engine, query) {
+  let results = [];
+  // There is no remote source, so this is synchronous
+  engine.search(query, found => { results = found; });
+  return results;
+}
+
 // Escapes text for use in the HTML of the suggestions
 const escape = text => $('<div>').text(text).html();
 
@@ -91,7 +117,7 @@ export default class Autocomplete {
         autoselect: true,
       }, {
         name: 'materials',
-        source: materialEngine,
+        source: createSource(query => search(materialEngine, query)),
         display: 'name',
         templates: {
           suggestion: e => {
@@ -112,35 +138,15 @@ export default class Autocomplete {
                         </div>
                     </div>`;
           },
-          empty: e => {
-            if (this._allowCustomMaterial) {
-              const $empty =
-                $(`<div class="clearfix tt-suggestion tt-selectable">
-                      <div class="tt-suggestion-name">${this._$elem.data('notfoundtext')}</div>
-                      <div class="clearfix">
-                          <div class="tt-suggestion-category">${this._$elem.data('addcustomtext').replace('{}', () => escape(e.query))}</div>
-                      </div>
-                    </div>`);
-              $empty.on('click', () => {
-                this.selectedItem = {
-                  id: e.query,
-                  name: e.query
-                };
-                this.validate();
-                this._$elem.typeahead('close');
-              });
-
-              return $empty;
-            } else {
-              return `<div class="clearfix tt-suggestion">
-                        <div class="tt-suggestion-name">${this._$elem.data('notfoundtext')}</div>
-                      </div>`;
-            }
-          }
+          // If custom materials are allowed, the last dataset shows this message
+          empty: this._allowCustomMaterial ? undefined : () =>
+            `<div class="clearfix tt-suggestion">
+               <div class="tt-suggestion-name">${this._$elem.data('notfoundtext')}</div>
+             </div>`
         }
       }, {
         name: 'materialaliases',
-        source: materialaliasEngine,
+        source: createSource(query => search(materialaliasEngine, query)),
         display: 'name',
         templates: {
           suggestion: e => {
@@ -163,6 +169,20 @@ export default class Autocomplete {
                     </div>`;
           }
         }
+      }, {
+        // Comes last, so that Enter prefers an alias over a custom material
+        name: 'custom',
+        source: createSource(query => this._findCustomMaterial(query)),
+        display: 'name',
+        templates: {
+          suggestion: e =>
+            `<div class="clearfix">
+               <div class="tt-suggestion-name">${this._$elem.data('notfoundtext')}</div>
+               <div class="clearfix">
+                 <div class="tt-suggestion-category">${this._$elem.data('addcustomtext').replace('{}', () => escape(e.name))}</div>
+               </div>
+             </div>`
+        }
       }
     );
     // Completing the text with Tab or the right arrow key selects the suggestion as well
@@ -178,6 +198,18 @@ export default class Autocomplete {
       this.validate();
     });
     this._$elem.on('input', () => this._onTextChanged());
+  }
+
+  /**
+   * Suggests to request a custom material if there is no material with this name.
+   */
+  _findCustomMaterial(query) {
+    const name = query.trim();
+    if (!this._allowCustomMaterial || !name || search(materialEngine, query).length > 0) {
+      return [];
+    }
+    // The id of a custom material is equal to its name
+    return [{ id: name, name }];
   }
 
   /**

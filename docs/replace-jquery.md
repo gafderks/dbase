@@ -1,16 +1,16 @@
 # Replacing jQuery and the material autocomplete
 
-Status on 1 January 2027: step 1 is done and step 2 partly, the other steps are not started.
+Status on 1 January 2027: steps 1 and 2 are done, the other steps are not started.
 
 This document describes the plan for removing jQuery from the frontend, starting with the
 material autocomplete. Two sets of bugs were found during the investigation: the dropdowns, which are
-fixed, and the autocomplete. One of its bugs is left, see step 2.
+fixed, and the autocomplete, which are fixed as well.
 
 ## Summary
 
 1. Fix the dropdowns by loading Bootstrap once per page. (Done)
-2. Add browser tests for the autocomplete, including its current bugs. (Partly done)
-3. Replace `corejs-typeahead` with our own component. This also fixes the last bug.
+2. Fix the bugs of the autocomplete and add browser tests. (Done)
+3. Replace `corejs-typeahead` with our own component.
 4. Replace the jQuery AJAX calls with a small `fetch` helper.
 5. Convert the remaining scripts one at a time and remove jQuery.
 
@@ -60,7 +60,7 @@ their own script, such as the login page, keep using `dbase/js/app.min.js`.
 `functional_tests/test_dropdowns.py` tests the pickers and the filter panel. New pages with
 their own script must not use `{{ block.super }}` in the block `scripts` either.
 
-## Step 2: test the autocomplete (partly done)
+## Step 2: fix and test the autocomplete (done)
 
 The autocomplete is used in the booking forms and in the search field of the navigation.
 The form could save a different material than the one that was shown, if the text was changed
@@ -71,10 +71,11 @@ without choosing a suggestion. This is fixed: the browser now asks to choose a m
 |---|---|
 | Change or clear the text without choosing a material, in a new or existing booking | The browser asks to choose a material |
 | Type part of a name and press Enter, Tab or the right arrow key | The first suggestion is chosen |
-| Type an unknown material and click "request anyway" | Works |
-| Type an unknown material and press Enter, or Down and Enter | **Wrong:** it is not chosen, so the booking cannot be saved |
+| Type an unknown material and press Enter, or click "request anyway" | The custom material is chosen. This only worked with the mouse before |
+| Type an alias and press Enter | The material of the alias is chosen, not a custom material |
 
-Still to do: add a test for the last one. It is easiest to fix in step 3.
+Custom materials are only offered once the materials are loaded. Before that, every material
+seems to be unknown. Suggestions appear by themselves if the user types during the loading.
 
 ## Step 3: replace corejs-typeahead
 

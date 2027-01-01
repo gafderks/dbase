@@ -62,7 +62,7 @@ span.twitter-typeahead {
 	}
 	.tt-dataset {
 		border-bottom: 1px #eee solid;
-		&:last-of-type {
+		&:last-of-type, &:empty {
 			border-bottom: 0;
 		}
 	}
