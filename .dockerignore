@@ -12,10 +12,12 @@ functional_tests/
 .git/
 .env
 .env.example
-.eslintrc.json
+eslint.config.js
 .gitignore
 docker-compose.yml
 *.sqlite3
+demo/
+demo.sh
 Dockerfile
 deploy/
 .editorconfig

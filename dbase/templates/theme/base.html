@@ -19,7 +19,7 @@
 {% include "theme/footer.html" %}
 
   <style type="text/css">
-    .tt-suggestion-alias::before {
+    .autocomplete-alias::before {
       content: "{% trans "Do you mean:" %}";
       margin-right: 0.3rem;
       font-weight: 300;
@@ -28,6 +28,6 @@
   <script type="text/javascript">
     const materialsUrl = "{% url 'booking:api:material' %}?format=json";
     const materialAliasesUrl = "{% url 'booking:api:materialalias' %}?format=json";
-    const materialsThumbprint = "{{ typeahead_thumbprint }}";
+    const materialsThumbprint = "{{ materials_thumbprint }}";
   </script>
 {% endblock %}

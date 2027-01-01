@@ -17,6 +17,7 @@ from booking.models import (
     Booking,
     RateClass,
 )
+from booking.widgets import RichTextWidget
 
 
 class MaterialForm(forms.ModelForm):
@@ -25,6 +26,7 @@ class MaterialForm(forms.ModelForm):
     class Meta:
         model = Material
         fields = "__all__"
+        widgets = {"description": RichTextWidget}
 
     def __init__(self, *args, **kwargs):
         super(MaterialForm, self).__init__(*args, **kwargs)
@@ -172,8 +174,8 @@ class GameForm(forms.ModelForm):
         }
         labels = {
             "name": __("Game name"),
-            "location": "<i class='fas fa-map-marker-alt'></i> " + __("Location"),
-            "part_of_day": "<i class='fas fa-clock'></i> " + __("Part of day"),
+            "location": "<i class='fa-solid fa-location-dot'></i> " + __("Location"),
+            "part_of_day": "<i class='fa-solid fa-clock'></i> " + __("Part of day"),
         }
         _("Game name"), _("Location"), _("Part of day")  # For detection by makemessages
         help_texts = {"name": None, "location": None, "part_of_day": None}
@@ -245,6 +247,10 @@ class GameForm(forms.ModelForm):
         day = cleaned_data.get("day")
         event = cleaned_data.get("event")
 
+        if day is None or event is None:
+            # The fields themselves already have an error
+            return cleaned_data
+
         if day < event.event_start:
             self.add_error(
                 "day",
@@ -275,7 +281,7 @@ class BookingForm(forms.ModelForm):
             "material": "",
             "amount": __("Amount"),
             "workweek": __("Workweek"),
-            "comment": "<i class='far fa-comment'></i> " + __("Comment"),
+            "comment": "<i class='fa-regular fa-comment'></i> " + __("Comment"),
         }
         _("Amount"), _("Workweek"), _("Comment")  # For detection by makemessages
         help_texts = {
@@ -305,12 +311,30 @@ class BookingForm(forms.ModelForm):
         if self.instance.custom_material:
             material_id = self.instance.custom_material
             material_name = self.instance.custom_material
+        if self.instance.id:
+            # There is no space for the comment next to the other fields and the buttons
+            material_class, amount_class, comment_class = "col-8", "col-4", "col-12"
+        else:
+            material_class = "col-8 col-xl-3 mb-xl-0"
+            amount_class = "col-4 col-xl-2 mb-xl-0"
+            comment_class = "col mb-xl-0"
+        workweek = Field(
+            "workweek",
+            template="crispy/checkbox.html",
+            wrapper_class="col-auto px-1 mb-xl-0",
+        )
+        comment = Field(
+            "comment",
+            template="crispy/floating-labels.html",
+            wrapper_class=f"{comment_class} px-1",
+            title=__("Comment"),
+        )
         self.helper.layout = Layout(
             Div(
                 Field(
                     "material",
-                    wrapper_class="col-8 col-xl-3 px-1 mb-xl-0",
-                    css_class="typeahead-materials floating-label-size",
+                    wrapper_class=f"{material_class} px-1",
+                    css_class="material-autocomplete floating-label-size",
                     placeholder=__("Material") + "*",
                     autocomplete="off",
                     data_materialid=material_id,
@@ -318,30 +342,19 @@ class BookingForm(forms.ModelForm):
                     data_invalidmessage=__("Choose a material"),
                     data_allowcustom="true",
                     data_notfoundtext=__("Material not found..."),
-                    data_addcustomtext=__('Click to request "<em>{}</em>" anyway.'),
+                    data_addcustomtext=__(
+                        'Click or press Enter to request "<em>{}</em>" anyway.'
+                    ),
                     title=__("Material"),
                 ),
                 Field(
                     "amount",
                     template="crispy/floating-labels.html",
-                    wrapper_class="col-4 col-xl-2 px-1 mb-xl-0",
+                    wrapper_class=f"{amount_class} px-1",
                     autocomplete="off",
                     title=__("Amount"),
                 ),
-                Field(
-                    "workweek",
-                    wrapper_class="col-auto px-1 mb-xl-0",
-                    template="crispy/floating-labels.html",
-                    data_toggle="toggle",
-                    data_on=__("Workweek"),
-                    data_off=__("No"),
-                ),
-                Field(
-                    "comment",
-                    template="crispy/floating-labels.html",
-                    wrapper_class="col px-1 mb-xl-0",
-                    title=__("Comment"),
-                ),
+                *([comment, workweek] if self.instance.id else [workweek, comment]),
                 Div(
                     Submit(
                         "submit",
@@ -368,9 +381,9 @@ class BookingForm(forms.ModelForm):
                 css_class="row mx-0",
             ),
         )
-        _("Material"), _("Choose a material"), _("Workweek"), _("No"), _(
-            "Choose a material"
-        ), _("Material not found..."), _('Click to request "<em>{}</em>" anyway.'),
+        _("Material"), _("Choose a material"), _("Workweek"), _("Choose a material"), _(
+            "Material not found..."
+        ), _('Click or press Enter to request "<em>{}</em>" anyway.'),
 
     def clean(self):
         """

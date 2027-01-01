@@ -208,7 +208,7 @@ class BookingFilter(FilterSet):
                 css_class="row mx-0",
             ),
         )
-        helper.form_class = "form-inline"
+        helper.form_class = "d-flex flex-wrap align-items-center gap-2"
         helper.disable_csrf = True
         self.helper = helper
 
@@ -287,7 +287,7 @@ class MaterialCategoryFilter(FilterSet):
                 ),
             ),
         )
-        helper.form_class = "form-inline"
+        helper.form_class = "d-flex flex-wrap align-items-center gap-2"
         helper.disable_csrf = True
         helper.form_show_labels = False
         self.helper = helper

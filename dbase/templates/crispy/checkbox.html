@@ -1,0 +1,7 @@
+{% load crispy_forms_field %}
+{# The default template adds an element around the checkbox, which breaks the columns #}
+<div id="div_{{ field.auto_id }}" class="checkbox-field mb-3{% if wrapper_class %} {{ wrapper_class }}{% endif %}">
+  {% crispy_field field 'class' 'form-check-input' %}
+  <label for="{{ field.id_for_label }}" class="form-check-label">{{ field.label }}</label>
+  {% include 'bootstrap5/layout/help_text_and_errors.html' %}
+</div>

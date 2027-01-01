@@ -73,35 +73,12 @@ class Booking(RulesModel):
         return self.game.group
 
     @property
-    def form(self):
-        from booking.forms import BookingForm
-
-        return BookingForm(instance=self, auto_id="id_booking_%s_" + str(self.id))
-
-    @property
-    def form_with_game(self):
-        from booking.forms import BookingForm
-
-        form = BookingForm(instance=self, auto_id="id_booking_%s_" + str(self.id))
-        form.helper.form_action += "?include_game=True"
-        return form
-
-    @property
-    def form_with_group(self):
-        from booking.forms import BookingForm
-
-        form = BookingForm(instance=self, auto_id="id_booking_%s_" + str(self.id))
-        form.helper.form_action += "?include_game=True&include_group=True"
-        return form
-
-    @property
     def display_category(self):
         if self.material is None:
             return _("Custom material")
-        if self.material.categories.exists():
-            return str(self.material.categories.first())
-        else:
-            return ""
+        # Uses the prefetched categories if there are any
+        categories = self.material.categories.all()
+        return str(categories[0]) if categories else ""
 
 
 @receiver(pre_delete, sender=Material, dispatch_uid="material_delete_signal")

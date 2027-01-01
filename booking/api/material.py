@@ -1,11 +1,26 @@
 import csv
-from collections import OrderedDict
 
 from django.http import HttpResponse, JsonResponse
 from django.template.defaultfilters import filesizeformat
 from django.urls import reverse
+from django.utils.html import escape
 from django.utils.translation import gettext as _
 from sorl.thumbnail import get_thumbnail
+
+WOOCOMMERCE_FIELDS = [
+    "sku",
+    "tax:product_type",
+    "post_title",
+    "post_name",
+    "post_status",
+    "tax:product_visibility",
+    "stock",
+    "post_content",
+    "regular_price",
+    "tax:product_cat",
+    "images",
+    "meta:stock_unit",
+]
 
 
 def format_woocommerce(request, materials):
@@ -13,11 +28,11 @@ def format_woocommerce(request, materials):
     response["Content-Disposition"] = 'attachment; filename="materials.csv"'
 
     def post_content(material):
-        content = material.description
+        content = material.safe_description
         if material.attachments.exists():
             list = [
                 f'<li><a href="{request.build_absolute_uri(att.attachment.url)}"'
-                f' target="attachment">{att.description} ({att.extension}, '
+                f' target="attachment">{escape(att.description)} ({escape(att.extension)}, '
                 f"{filesizeformat(att.attachment.size)})</a></li>"
                 for att in material.attachments.all()
             ]
@@ -30,14 +45,14 @@ def format_woocommerce(request, materials):
             stock_header = _("Maximum stock")
             content += (
                 f'<p class="max-stock"><span>{stock_header}:</span>'
-                f" {material.lendable_stock}</p>"
+                f" {escape(material.lendable_stock)}</p>"
             )
         if material.aliases.exists():
             aliases = [alias.name for alias in material.aliases.all()]
             aliases_header = _("Search terms")
             content += (
                 f'<p class="search-terms"><span>{aliases_header}:</span>'
-                f" {', '.join(aliases)}</p>"
+                f" {escape(', '.join(aliases))}</p>"
             )
         return content
 
@@ -47,52 +62,47 @@ def format_woocommerce(request, materials):
         :param Material mat:
         :return:
         """
-        return OrderedDict(
-            {
-                "sku": mat.sku,
-                "tax:product_type": "simple",
-                "post_title": mat.name,
-                "post_name": mat.name,
-                "post_status": "publish" if mat.lendable else "private",
-                "tax:product_visibility": (
-                    "visible"
-                    if mat.lendable
-                    else "exclude-from-catalog|exclude-from-search"
-                ),
-                "stock": (
-                    mat.lendable_stock_value
-                    if mat.lendable_stock_value is not None
-                    else mat.stock_value
-                ),  # Stock
-                "post_content": post_content(mat),
-                "regular_price": (
-                    mat.rate_class.rate.amount if mat.rate_class is not None else 0.00
-                ),
-                "tax:product_cat": "|".join(  # join multiple categories
-                    [
-                        " > ".join(  # add hierarchical categories
-                            [
-                                str(cat)
-                                for cat in category.get_ancestors(include_self=True)
-                            ]
-                        )
-                        for category in mat.categories.all()
-                    ]
-                ),
-                # @see https://www.webtoffee.com/woocommerce-import-products-with-images/
-                "images": "|".join(
-                    [
-                        request.build_absolute_uri(
-                            get_thumbnail(img.image, "1280").url
-                        )  # At max return HD image (1280x720)
-                        for img in mat.images.all()
-                    ]
-                ),
-                "meta:stock_unit": mat.stock_unit,
-            }
-        )
+        return {
+            "sku": mat.sku,
+            "tax:product_type": "simple",
+            "post_title": mat.name,
+            "post_name": mat.name,
+            "post_status": "publish" if mat.lendable else "private",
+            "tax:product_visibility": (
+                "visible"
+                if mat.lendable
+                else "exclude-from-catalog|exclude-from-search"
+            ),
+            "stock": (
+                mat.lendable_stock_value
+                if mat.lendable_stock_value is not None
+                else mat.stock_value
+            ),  # Stock
+            "post_content": post_content(mat),
+            "regular_price": (
+                mat.rate_class.rate.amount if mat.rate_class is not None else 0.00
+            ),
+            "tax:product_cat": "|".join(  # join multiple categories
+                [
+                    " > ".join(  # add hierarchical categories
+                        [str(cat) for cat in category.get_ancestors(include_self=True)]
+                    )
+                    for category in mat.categories.all()
+                ]
+            ),
+            # @see https://www.webtoffee.com/woocommerce-import-products-with-images/
+            "images": "|".join(
+                [
+                    request.build_absolute_uri(
+                        get_thumbnail(img.image, "1280").url
+                    )  # At max return HD image (1280x720)
+                    for img in mat.images.all()
+                ]
+            ),
+            "meta:stock_unit": mat.stock_unit,
+        }
 
-    writer = csv.DictWriter(response, fieldnames=line_format(materials.first()).keys())
+    writer = csv.DictWriter(response, fieldnames=WOOCOMMERCE_FIELDS)
     writer.writeheader()
     for material in materials:
         writer.writerow(line_format(material))

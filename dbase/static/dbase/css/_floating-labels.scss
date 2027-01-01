@@ -15,6 +15,22 @@ $color_3: #777;
     padding: 0.75rem;
 }
 
+// Checkbox that is as high as the fields next to it, also for the area that can be clicked
+.checkbox-field {
+	display: flex;
+	align-items: center;
+	.form-check-input {
+		flex-shrink: 0;
+		margin: 0 0 0 .5rem;
+	}
+	.form-check-label {
+		padding: 0 .5rem;
+		line-height: 3.125rem;
+		color: $color_1;
+		cursor: pointer;
+	}
+}
+
 .form-label-group {
 	position: relative;
 	margin-bottom: 1rem;
@@ -22,9 +38,6 @@ $color_3: #777;
 		height: 3.125rem;
 		padding: .75rem;
 	}
-    >.toggle {
-        margin-top: 0.5rem;
-    }
 	>label {
 		height: 3.125rem;
 		padding: .75rem;
@@ -45,15 +58,7 @@ $color_3: #777;
 		border-radius: .25rem;
 		transition: all .1s ease-in-out;
 	}
-    .toggle {
-        margin-top: 0.72rem;
-
-        &~label {
-            margin-top: -0.7rem;
-            margin-left: 0;
-        }
-    }
-	input, select, .toggle {
+	input, select {
 		&::-webkit-input-placeholder {
 			color: $color_transparent;
 		}
@@ -94,7 +99,7 @@ $color_3: #777;
   .form-label-group > label {
       display: none;
   }
-  .form-label-group .toggle, .form-label-group select {
+  .form-label-group select {
       &~label {
           display: block;
           font-size: 12px;

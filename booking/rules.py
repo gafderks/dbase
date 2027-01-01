@@ -2,7 +2,6 @@ import rules
 
 from users.rules import is_own_group
 
-
 # Event rules
 
 

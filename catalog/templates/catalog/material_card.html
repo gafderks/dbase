@@ -21,7 +21,7 @@
       {% endfor %}
       {% if object.gm %}
         <li class="list-inline-item">
-          <span class="badge badge-mb" data-toggle="tooltip" title="{% translate "GM is needed for this material" %}">
+          <span class="badge badge-mb" data-bs-toggle="tooltip" title="{% translate "GM is needed for this material" %}">
             {% translate "GM" %}
           </span>
         </li>
@@ -29,11 +29,11 @@
     </ul>
   </div>
   {% if object.images.count > 0 %}
-    <div id="materialImageCarouselIndicators" class="carousel slide carousel-fade carousel-thumbnails" data-interval="false">
+    <div id="materialImageCarouselIndicators" class="carousel slide carousel-fade carousel-thumbnails" data-bs-interval="false">
       {% if object.images.count > 1 %}
       <ol class="carousel-indicators">
         {% for image in object.images.all %}
-        <li data-target="#materialImageCarouselIndicators" data-slide-to="{{ forloop.counter0 }}" {% if forloop.first %}class="active"{% endif %}>
+        <li data-bs-target="#materialImageCarouselIndicators" data-bs-slide-to="{{ forloop.counter0 }}" {% if forloop.first %}class="active"{% endif %}>
           {% thumbnail image.image "60x60" crop="center" as im %}
             <img src="{{ im.url }}" class="img-fluid" alt="{{ object.name }}">
           {% endthumbnail %}
@@ -51,13 +51,13 @@
         {% endfor %}
       </div>
       {% if object.images.count > 1 %}
-        <a class="carousel-control-prev" href="#materialImageCarouselIndicators" role="button" data-slide="prev">
+        <a class="carousel-control-prev" href="#materialImageCarouselIndicators" role="button" data-bs-slide="prev">
           <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-          <span class="sr-only">{% translate "Previous" %}</span>
+          <span class="visually-hidden">{% translate "Previous" %}</span>
         </a>
-        <a class="carousel-control-next" href="#materialImageCarouselIndicators" role="button" data-slide="next">
+        <a class="carousel-control-next" href="#materialImageCarouselIndicators" role="button" data-bs-slide="next">
           <span class="carousel-control-next-icon" aria-hidden="true"></span>
-          <span class="sr-only">{% translate "Next" %}</span>
+          <span class="visually-hidden">{% translate "Next" %}</span>
         </a>
       {% endif %}
     </div>
@@ -65,7 +65,7 @@
   {% if object.description %}
     <div class="card-body pt-3 border-top">
       <div class="text-muted small">{% translate "Description" %}</div>
-      <div class="card-text material-description user-html">{{ object.description|safe }}</div>
+      <div class="card-text material-description user-html">{{ object.safe_description }}</div>
     </div>
   {% endif %}
   <ul class="list-group list-group-flush">
@@ -80,14 +80,14 @@
           {{ object.stock }}
         {% endif %}
         {% if object.lendable_stock_value is not None and object.stock_value is not None %}
-          {% blocktranslate with amount=object.lendable_stock count counter=object.lendable_stock_value  %}
+          {% blocktranslate with amount=object.lendable_stock count counter=object.lendable_stock_count  %}
           (of which {{ amount }} is lendable)
           {% plural %}
           (of which {{ amount }} are lendable)
           {% endblocktranslate %}
         {% endif %}
         {% if object.lendable_stock_value is not None and object.stock_value is None %}
-          {% blocktranslate with amount=object.lendable_stock count counter=object.lendable_stock_value  %}
+          {% blocktranslate with amount=object.lendable_stock count counter=object.lendable_stock_count  %}
           {{ amount }} is lendable
           {% plural %}
           {{ amount }} are lendable
@@ -112,7 +112,7 @@
     {% if object.get_shop_url %}
       <li class="list-group-item">
         <a href="{{ object.get_shop_url }}" target="shop" class="btn btn-outline-secondary">
-          <i class="fas fa-shopping-cart"></i>
+          <i class="fa-solid fa-cart-shopping"></i>
           {% blocktranslate with object_name=object.name|capfirst %}Show {{ object_name }} in lending shop{% endblocktranslate %}
         </a>
       </li>
@@ -120,7 +120,7 @@
     {% if perms.booking.change_material %}
       <li class="list-group-item">
         <a href="{% url 'admin:booking_material_change' object.pk %}" target="admin" class="btn btn-outline-secondary">
-          <i class="fas fa-edit"></i>
+          <i class="fa-solid fa-pen-to-square"></i>
           {% blocktranslate with object_name=object.name|capfirst %}Edit properties for {{ object_name }}{% endblocktranslate %}
         </a>
       </li>

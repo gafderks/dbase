@@ -17,10 +17,11 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.i18n import JavaScriptCatalog
 
 from booking.views import HomeView
+from dbase.views import media
 
 urlpatterns = [
     path("", HomeView.as_view(), name="index"),
@@ -34,11 +35,11 @@ urlpatterns = [
         JavaScriptCatalog.as_view(domain="djangojs", packages=["booking"]),
         name="javascript-catalog",
     ),
+    re_path(r"^media/(?P<path>.*)$", media, name="media"),
 ]
-# The following patterns only work if DEBUG = TRUE. Django should not be used for
-#  serving static files or uploaded files in production environments.
+# The following pattern only works if DEBUG = TRUE. In production, WhiteNoise or a
+#  separate web server serves the static files.
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 if settings.DEBUG and settings.DEBUG_TOOLBAR:
     import debug_toolbar

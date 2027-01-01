@@ -5,7 +5,8 @@ from adminsortable.admin import (
 )
 from django.contrib import admin
 from django.db.models import Count
-from django.utils.html import format_html
+from django.utils.html import format_html_join
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django_mptt_admin.admin import DjangoMpttAdmin
 from mptt.admin import TreeRelatedFieldListFilter
@@ -82,17 +83,18 @@ class MaterialAdmin(NonSortableParentAdmin):
     change_list_template = "camera/material_change_list_camera_button.html"
 
     def thumbnail(self, obj):
-        html = []
-        for img in obj.images.all():
-            thumb = get_thumbnail(img.image, ADMIN_THUMBS_SIZE, crop="center")
-            full_size = img.image.url
-
-            html.append(
-                '<a href="{}" target="_blank"><img width="{}" src="{}" /></a>'.format(
-                    full_size, thumb.width, thumb.url
+        return format_html_join(
+            mark_safe("&nbsp;"),
+            '<a href="{}" target="_blank"><img width="{}" src="{}" /></a>',
+            (
+                (
+                    img.image.url,
+                    ADMIN_THUMBS_SIZE.split("x")[0],
+                    get_thumbnail(img.image, ADMIN_THUMBS_SIZE, crop="center").url,
                 )
-            )
-        return format_html("&nbsp;".join(html))
+                for img in obj.images.all()
+            ),
+        )
 
     thumbnail.short_description = _("Image")
 

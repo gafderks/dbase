@@ -1,15 +1,15 @@
-@import 'thumbnail_carousel';
+@use 'thumbnail_carousel';
 
 .material-card {
   .list-group-item span {
-    color: $text-muted;
+    color: #6c757d;
     display: block;
-    font-size: $font-size-sm;
+    font-size: 0.875rem;
   }
 
   .category-list a {
     border: 0;
-    font-size: $font-size-sm;
+    font-size: 0.875rem;
     font-weight: 400;
     letter-spacing: 0.5pt;
     text-transform: uppercase;

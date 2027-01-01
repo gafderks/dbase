@@ -37,3 +37,8 @@ msgstr[1] "spellen"
 #: .\booking\static\booking\js\list.js:108
 msgid "Stock"
 msgstr "Voorraad"
+
+#: booking/static/booking/js/booking.js
+msgid "The form could not be loaded. Reload the page and try again."
+msgstr ""
+"Het formulier kon niet worden geladen. Herlaad de pagina en probeer het opnieuw."

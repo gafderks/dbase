@@ -7,6 +7,5 @@ class Role(DjangoGroup):
 
     class Meta:
         proxy = True
-        app_label = "auth"
         verbose_name = _("role")
         verbose_name_plural = _("roles")

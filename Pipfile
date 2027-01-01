@@ -4,39 +4,39 @@ url = "https://pypi.org/simple"
 verify_ssl = true
 
 [requires]
-python_version = "3.12"
+python_version = "3.14"
 
 [dev-packages]
-django-debug-toolbar = "*"
-black = "*"
-selenium = "*"
-factory_boy = "*"
-typing-extensions = "*"
-beautifulsoup4 = "*"
-coverage = "*"
-werkzeug = "*"
-faker = "*"
+django-debug-toolbar = "~=9.0"
+black = "~=26.10"
+selenium = "~=4.51"
+factory_boy = "~=3.3"
+typing-extensions = "~=4.16"
+beautifulsoup4 = "~=4.15"
+coverage = "~=7.17"
+werkzeug = "~=3.1"
+faker = "~=40.43"
 
 [packages]
-django-extensions = "*"
-django-crispy-forms = "==1.14.0"
-django-money = "*"
-openpyxl = "*"
-django-environ = "*"
-sorl-thumbnail = "*"
-python-memcached = "*"
-django-gulp = "*"
-django-ckeditor = "*"
-django-filter = "*"
-rules = "*"
-Django = "*"
-Pillow = "*"
-django-mptt = "*"
-django-mptt-admin = "*"
-django-admin-sortable = {git = "https://github.com/gafderks/django-admin-sortable"}
-pymemcache = "*"
-gunicorn = "*"
-psycopg = {extras = ["binary", "pool"], version = "*"}
+django-extensions = "~=4.1"
+django-crispy-forms = "~=2.7"
+crispy-bootstrap5 = ">=2026.9,<2028"
+django-money = "~=3.6"
+openpyxl = "~=3.1"
+django-environ = "~=0.14.0"
+sorl-thumbnail = "~=13.5"
+nh3 = "~=0.3.8"
+django-filter = ">=26.2,<28"
+rules = "~=3.5"
+Django = "~=6.1.4"
+Pillow = "~=13.0"
+django-mptt = "~=0.25.0"
+django-mptt-admin = "~=3.1"
+django-admin-sortable = {git = "https://github.com/gafderks/django-admin-sortable", ref = "f85cd6eb32523b926bcc297d30199f08d3033f55"}
+pymemcache = "~=4.0"
+gunicorn = "~=27.0"
+psycopg = {extras = ["binary", "pool"], version = "~=3.3"}
+whitenoise = "~=6.12"
 
 [pipenv]
-allow_prereleases = true
+allow_prereleases = false

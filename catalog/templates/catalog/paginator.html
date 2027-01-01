@@ -22,7 +22,7 @@
       {% for i in the_pages %}
         {% if page_obj.number == i %}
           <li class="page-item active" aria-current="page">
-            <a class="page-link" href="#">{{ i }} <span class="sr-only">(current)</span></a>
+            <a class="page-link" href="#">{{ i }} <span class="visually-hidden">(current)</span></a>
           </li>
         {% else %}
           <li class="page-item"><a class="page-link" href="?{% param_replace page=i %}">{{ i }}</a></li>

@@ -2,16 +2,16 @@
 {% load i18n %}
 {% load rules %}
 {% has_perm 'booking.add_group_game' user current_group as can_add_game %}
-<nav class="col-lg-3 d-none d-lg-block navbar navbar-light bg-light day-nav">
+<nav class="col-lg-3 d-none d-lg-block navbar navbar-light bg-light px-3 day-nav">
   <div class="sticky-top" style="top: 5rem; z-index: 1019;">
-    <a class="navbar-brand" href="#day{{ day.isoformat }}">{{ day|date:"l"|capfirst }}</a>
+    <a class="navbar-brand d-inline-block" href="#day{{ day.isoformat }}">{{ day|date:"l"|capfirst }}</a>
     <nav class="nav nav-pills flex-column">
       {% for code, trans in parts_of_day %}
         {% if games and games|get_item:code|length %}
           <a class="nav-link active-secondary" href="#{{ day.isoformat }}{{ code }}">{{ trans }}</a>
           <nav class="nav nav-pills flex-column">
             {% for game in games|get_item:code %}
-              <a class="nav-link ml-3 my-1" href="#game{{ game.pk }}">{{ game.name }}</a>
+              <a class="nav-link ms-3 my-1" href="#game{{ game.pk }}">{{ game.name }}</a>
             {% endfor %}
           </nav>
         {% endif %}
@@ -19,14 +19,14 @@
           <a class="nav-link active-secondary" href="#{{ day.isoformat }}{{ code }}">{{ trans }}</a>
           <nav class="nav nav-pills flex-column">
           {% for list_view, bookings in list_views|get_item:code %}
-            <a class="nav-link ml-3 my-1" href="#list{{ day.isoformat }}{{ code }}{{ list_view.pk }}">{{ list_view.name }}</a>
+            <a class="nav-link ms-3 my-1" href="#list{{ day.isoformat }}{{ code }}{{ list_view.pk }}">{{ list_view.name }}</a>
           {% endfor %}
           </nav>
         {% endif %}
       {% endfor %}
       {% if games %}
         {% if can_add_game  %}
-          <a class="btn btn-outline-secondary text-left mt-4 editor" href="#{{ day.isoformat }}new"><i class="fas fa-plus-square"></i> {% trans "Add new game" %}</a>
+          <a class="btn btn-outline-secondary text-start mt-4 editor" href="#{{ day.isoformat }}new"><i class="fa-solid fa-square-plus fa-width-auto"></i> {% trans "Add new game" %}</a>
         {% endif %}
       {% endif %}
     </nav>

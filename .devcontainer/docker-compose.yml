@@ -1,0 +1,49 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    command: sleep infinity
+    init: true
+    working_dir: /workspaces/dbase
+    environment:
+      DEBUG: "on"
+      SECRET_KEY: local-only-secret-for-devcontainer
+      DATABASE_URL: postgresql://dbase:dbase@database:5432/dbase
+      ALLOWED_HOSTS: localhost,127.0.0.1,[::1]
+      MEMCACHE_LOCATIONS: memcached:11211
+      PIPENV_VENV_IN_PROJECT: "1"
+    volumes:
+      - ..:/workspaces/dbase
+      - node-modules-vscode:/workspaces/dbase/node_modules
+      - python-venv-vscode:/workspaces/dbase/.venv
+    ports:
+      - "8000:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+      memcached:
+        condition: service_started
+
+  database:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: dbase
+      POSTGRES_USER: dbase
+      POSTGRES_PASSWORD: dbase
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbase -d dbase"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  memcached:
+    image: memcached:1.6
+
+volumes:
+  node-modules-vscode:
+  postgres-data:
+  python-venv-vscode:

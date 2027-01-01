@@ -1,9 +1,11 @@
 from django.http import HttpResponseBadRequest
 
 from booking.api import material, materialalias
+from booking.api.auth import login_or_token_required
 from booking.models import Material, MaterialAlias
 
 
+@login_or_token_required
 def export_material(request):
     materials = Material.objects.prefetch_related(
         "categories", "images", "attachments", "rate_class", "aliases"
@@ -17,6 +19,7 @@ def export_material(request):
         return HttpResponseBadRequest("Unknown format")
 
 
+@login_or_token_required
 def export_materialalias(request):
     material_aliases = MaterialAlias.objects.all()
     export_format = request.GET.get("format", "json")

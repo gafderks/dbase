@@ -1,11 +1,14 @@
-from ckeditor.fields import RichTextField
+from math import ceil
+
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
 from django.urls import reverse
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from mptt.fields import TreeManyToManyField
 
+from booking.html import sanitize_html
 from booking.models import Category, Location, RateClass
 
 
@@ -18,10 +21,9 @@ def format_stock_value(val: float) -> str:
 
 class Material(models.Model):
     name = models.CharField(verbose_name=_("name"), max_length=150, unique=True)
-    description = RichTextField(
+    description = models.TextField(
         verbose_name=_("description"),
         blank=True,
-        config_name="basic_ckeditor",
         help_text=_(
             "Additional information about the material. Displayed in the shop."
         ),
@@ -85,6 +87,13 @@ class Material(models.Model):
         return self.name
 
     @property
+    def safe_description(self):
+        """
+        Returns the description without any HTML that could be harmful
+        """
+        return mark_safe(sanitize_html(self.description))
+
+    @property
     def stock(self):
         """
         Returns a human readable representation of the stock
@@ -113,6 +122,13 @@ class Material(models.Model):
         return " ".join(parts).strip()
 
     lendable_stock.fget.short_description = _("lendable stock")
+
+    @property
+    def lendable_stock_count(self):
+        """
+        Returns a whole number for choosing between singular and plural
+        """
+        return ceil(self.lendable_stock_value or 0)
 
     @property
     def sku(self):

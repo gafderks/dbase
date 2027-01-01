@@ -1,0 +1,82 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "DBase: run",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "0.0.0.0:8000"],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": { "DEBUG": "on", "ALLOWED_HOSTS": "localhost,127.0.0.1,[::1]" },
+      "preLaunchTask": "Frontend: watch",
+      "presentation": { "group": "1-run", "order": 1 }
+    },
+    {
+      "name": "DBase: run with debug toolbar",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "0.0.0.0:8000"],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {
+        "DEBUG": "on",
+        "DEBUG_TOOLBAR": "on",
+        "ALLOWED_HOSTS": "localhost,127.0.0.1,[::1]"
+      },
+      "preLaunchTask": "Frontend: watch",
+      "presentation": { "group": "1-run", "order": 2 }
+    },
+    {
+      "name": "DBase: run with demo data",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "0.0.0.0:8001"],
+      "django": true,
+      "console": "integratedTerminal",
+      "env": {
+        "DEBUG": "on",
+        "DATABASE_URL": "sqlite:///${workspaceFolder}/demo/db.sqlite3",
+        "MEDIA_ROOT": "${workspaceFolder}/demo/media",
+        "EMAIL_URL": "consolemail://",
+        "ALLOWED_HOSTS": "localhost,127.0.0.1,[::1]"
+      },
+      "preLaunchTask": "Demo: prepare",
+      "presentation": { "group": "1-run", "order": 3 }
+    },
+    {
+      "name": "Tests: all unit tests",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["test", "--exclude-tag=functional", "--noinput"],
+      "django": true,
+      "console": "integratedTerminal",
+      "presentation": { "group": "2-tests", "order": 1 }
+    },
+    {
+      "name": "Tests: current file",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["test", "${fileDirname}", "--pattern=${fileBasename}", "--noinput"],
+      "django": true,
+      "console": "integratedTerminal",
+      "presentation": { "group": "2-tests", "order": 2 }
+    },
+    {
+      "name": "Tests: all browser tests",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["test", "--tag=functional", "--noinput"],
+      "django": true,
+      "console": "integratedTerminal",
+      "preLaunchTask": "Frontend: build",
+      "presentation": { "group": "2-tests", "order": 3 }
+    }
+  ]
+}

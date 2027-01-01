@@ -1,34 +1,24 @@
-import $ from 'jquery';
+import { parseElement } from 'dbase/dom';
+import { submit } from 'dbase/request';
 import Booking from './booking.js';
 import BookingContainer from './booking-container.js';
 
 export default class Game extends BookingContainer {
 
-  constructor($elem, partOfDay, id, order) {
-    super($elem, partOfDay);
-    this._id = id || $elem.data('id');
-    this._order = order || $elem.data('order');
+  constructor(elem, partOfDay) {
+    super(elem);
+    this._partOfDay = partOfDay;
+    this._partOfDayCode = elem.dataset.partOfDayCode;
+    // The server returns the ids as numbers
+    this._id = Number(elem.dataset.id);
+    // After changing the order, sortGames needs to be called
+    this.order = Number(elem.dataset.order);
     Booking.initCreateBookingForm(this);
     this._attachEvents();
   }
 
-  _populateFromDOM() {
-    super._populateFromDOM();
-    this.order = this._$elem.data('order') || this._order;
-  }
-
   get id() {
     return this._id;
-  }
-
-  get order() {
-    return this._order;
-  }
-
-  set order(i) {
-    // Requires manually calling sortGames
-    this._order = i;
-    this._$elem.data('order', i);
   }
 
   set partOfDayCode(code) {
@@ -44,139 +34,110 @@ export default class Game extends BookingContainer {
     }
   }
 
+  _attachFormEvents() {
+    const form = this._elem.querySelector('form.game-form');
+    // Attach update method to update button
+    form?.addEventListener('submit', event => {
+      event.preventDefault();
+      this.update(form);
+    });
+    // Form reset button
+    form?.addEventListener('reset', () => this.toggleForm());
+  }
+
   _attachEvents() {
     super._attachEvents();
     // Attach move method to move buttons
-    this._$elem.find('.btn.move-game').click(e => {
-      e.preventDefault();
-      this.update(e.currentTarget);
-    });
-    // Attach update method to update button
-    this._$elem.find('form.game-form').submit(e => {
-      e.preventDefault();
-      this.update(e.currentTarget);
-    });
+    for (const button of this._elem.querySelectorAll('.btn.move-game')) {
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        this.update(button);
+      });
+    }
+    this._attachFormEvents();
     // Card edit button
-    this._$elem.find('.btn.edit-game').click(() => this.toggleForm());
-    // Form reset button
-    this._$elem.find('form.game-form').on('reset', () => this.toggleForm());
-    // Bootstrap toggles
-    this._$elem.find('[data-toggle=toggle][type=checkbox]').each((i, elem) => {
-      $(elem).bootstrapToggle({
-        on: $(elem).data('on'),
-        off: $(elem).data('off'),
-      });
-      // FIXME Set the width of the checkbox. https://github.com/gitbrent/bootstrap4-toggle/issues/26#issuecomment-581728024
-      $(elem).parent().css({
-        height: '2.5rem',
-        width: '112px'
-      });
-    });
+    this._elem.querySelector('.btn.edit-game')
+      ?.addEventListener('click', () => this.toggleForm());
     // Card delete button
-    this._$elem.find('.delete-game').click(e => {
-      const $modal = $('#deleteGameModal');
-      const gameName = this._$elem.find('.game-name').text();
-      $modal.find('.game-name').text($.trim(gameName));
-      $modal.find('.confirm-delete').off().click(() => this.update(e.currentTarget));
+    const deleteButton = this._elem.querySelector('.delete-game');
+    deleteButton?.addEventListener('click', () => {
+      const modal = document.getElementById('deleteGameModal');
+      const gameName = this._elem.querySelector('.game-name').textContent;
+      modal.querySelector('.game-name').textContent = gameName.trim();
+      // This replaces the handler of the previous game
+      modal.querySelector('.confirm-delete').onclick = () => this.update(deleteButton);
     });
   }
 
   toggleForm() {
-    this._$elem.find('.card-header').toggleClass('display-form');
+    this._elem.querySelector('.card-header').classList.toggle('display-form');
   }
 
   static initCreateGameForm(day) {
-    const $form = day.elem.find('.game-form-create');
-    $form.submit(e => {
-      e.preventDefault();
-      Game.create(e.currentTarget, day);
-    });
-    return $form;
-  }
-
-  static create(trigger, day) {
-    const $trigger = $(trigger);
-    $.ajax({
-      url: $trigger.attr('action') || $trigger.data('action'),
-      cache: 'false',
-      dataType: 'json',
-      type: $trigger.attr('method') || $trigger.data('method'),
-      data: $trigger.serialize(),
-      success: (data) => {
-        if (!(data['success'])) {
-          $trigger.replaceWith(data['form_html']);
-        } else {
-          // Construct new game and add it to the part of day
-          const newGame = new Game($(data['game_html']));
-          newGame._partOfDay = day.getPartOfDay(newGame._partOfDayCode).addGame(newGame);
-          // Reset the form
-          $trigger.find('[name=name], [name=location]').val('');
-          // Move cursor to the name field
-          $trigger.find('[name=name]').focus();
-          day.sortGames(data['order'], newGame);
-          day.updateNavigation(data['nav_html']);
-        }
-      },
-      error: function (jqXHR, textStatus, errorThrown) {
-        console.log(textStatus);
-        console.log(errorThrown);
-      }
-    });
-
-  }
-
-  update(trigger) {
-    const $trigger = $(trigger);
-    $.ajax({
-      url: $trigger.attr('action') || $trigger.data('action'),
-      cache: 'false',
-      dataType: 'json',
-      type: $trigger.attr('method') || $trigger.data('method'),
-      data: $trigger.serialize(),
-      success: (data) => {
-        if (!(data['success'])) {
-          $trigger.replaceWith(data['form_html']);
-        } else {
-          if ($trigger.hasClass('game-form-update')) {
-            const $newGame = $(data['game_html']);
-            this._$elem.replaceWith($newGame);
-            this._$elem = $newGame;
-            this._populateFromDOM();
-            this._attachEvents();
-            Booking.initCreateBookingForm(this);
-          } else if ($trigger.hasClass('delete-game')) {
-            this.delete();
-          }
-        }
-        this._partOfDay.day.updateNavigation(data['nav_html']);
-        this._partOfDay.day.sortGames(data['order'], this);
-      },
-      error: (jqXHR, textStatus, errorThrown) => {
-        console.log(textStatus);
-        console.log(errorThrown);
-      }
+    const form = day.elem.querySelector('.game-form-create');
+    form?.addEventListener('submit', event => {
+      event.preventDefault();
+      Game.create(form, day);
     });
   }
 
-  delete() {
-    this._$elem.remove();
-    this._partOfDay.removeGame(this);
+  static async create(form, day) {
+    const data = await submit(form);
+    if (!data) {
+      return;
+    }
+    if (!data.success) {
+      form.replaceWith(parseElement(data.form_html));
+      Game.initCreateGameForm(day);
+      return;
+    }
+    // Construct new game and add it to the part of day
+    const newGame = new Game(parseElement(data.game_html));
+    newGame._partOfDay = day.getPartOfDay(newGame._partOfDayCode).addGame(newGame);
+    // Reset the form
+    for (const field of form.querySelectorAll('[name=name], [name=location]')) {
+      field.value = '';
+    }
+    // Move cursor to the name field
+    form.querySelector('[name=name]').focus();
+    day.sortGames(data.order, newGame);
+    day.updateNavigation(data.nav_html);
   }
 
-  allowMove() {
-    this._$elem.find('.btn.move-game').removeClass('disabled');
+  async update(trigger) {
+    const data = await submit(trigger);
+    if (!data) {
+      return;
+    }
+    if (!data.success) {
+      trigger.replaceWith(parseElement(data.form_html));
+      this._attachFormEvents();
+      return;
+    }
+    const day = this._partOfDay.day;
+    if (trigger.classList.contains('game-form-update')) {
+      const newElem = parseElement(data.game_html);
+      this._elem.replaceWith(newElem);
+      // The bookings are replaced as well
+      this._setElem(newElem);
+      this.order = Number(newElem.dataset.order);
+      this.partOfDayCode = newElem.dataset.partOfDayCode;
+      this._attachEvents();
+      Booking.initCreateBookingForm(this);
+    } else if (trigger.classList.contains('delete-game')) {
+      this._partOfDay.removeGame(this);
+    }
+    day.updateNavigation(data.nav_html);
+    day.sortGames(data.order, this);
   }
 
-  denyMoveUp() {
-    this._$elem.find('.btn.move-game-up').addClass('disabled');
-  }
-
-  denyMoveDown() {
-    this._$elem.find('.btn.move-game-down').addClass('disabled');
+  updateMoveButtons(canMoveUp, canMoveDown) {
+    this._elem.querySelector('.btn.move-game-up')?.classList.toggle('disabled', !canMoveUp);
+    this._elem.querySelector('.btn.move-game-down')?.classList.toggle('disabled', !canMoveDown);
   }
 
   scrollTo() {
-    this._$elem[0].scrollIntoView({
+    this._elem.scrollIntoView({
       behavior: 'smooth',
       block: 'start'
     });

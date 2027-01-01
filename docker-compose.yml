@@ -13,7 +13,7 @@ services:
     ports:
       - 80:80
     healthcheck:
-      test: [ "CMD", "curl", "--fail", "http://localhost:80/" ]
+      test: [ "CMD", "curl", "--fail", "http://localhost:80/healthz" ]
       interval: 1m30s
       timeout: 30s
       retries: 5
@@ -57,9 +57,8 @@ services:
     build:
       context: .
       target: runtime
-    command: gunicorn --bind 0.0.0.0:8000 --timeout 120 --workers 2 dbase.wsgi
     healthcheck:
-      test: [ "CMD", "curl", "--fail", "http://localhost:8000" ]
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')" ]
       interval: 1m30s
       timeout: 30s
       retries: 5

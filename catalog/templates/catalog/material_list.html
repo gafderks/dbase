@@ -28,7 +28,7 @@
     {% crispy filter.form filter.helper %}
   </form>
 
-  <div class="card-columns catalog-masonry mb-3">
+  <div class="catalog-masonry mb-3">
     {% for material in object_list %}
       <div class="card">
         {% if material.images.count > 0 %}
@@ -40,13 +40,13 @@
         {% endif %}
         <div class="card-body">
           <h5 class="card-title mb-0">
-            <a role="button" data-catalog-item="{% url 'catalog:material_modal' material.pk %}" data-toggle="modal" data-target="#catalogModal" class="stretched-link text-body">
+            <a role="button" data-catalog-item="{% url 'catalog:material_modal' material.pk %}" data-bs-toggle="modal" data-bs-target="#catalogModal" class="stretched-link text-body">
               {{ material.name|capfirst }}
             </a>
           </h5>
           {% if material.description %}
             {% autoescape off %}
-            <p class="card-text small text-muted">{{ material.description|striptags|truncatewords:20 }}</p>
+            <p class="card-text small text-muted">{{ material.safe_description|striptags|truncatewords:20 }}</p>
             {% endautoescape %}
           {% endif %}
         </div>
@@ -58,7 +58,7 @@
 {% endblock %}
 
 {% block scripts %}
-  {{ block.super}}
+  {# This script includes dbase/js/app, loading that as well breaks the dropdowns #}
   <script src="{% static "catalog/js/app.min.js" %}" type="text/javascript"></script>
 {% endblock %}
 

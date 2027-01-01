@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils.timezone import now
 
-from booking.tests.factories import EventFactory
+from booking.tests.factories import EventFactory, MaterialFactory
 from tests.utils import english
 from users.tests.factories import UserFactory
 
@@ -66,3 +66,24 @@ class HomeViewTest(TestCase):
         self.client.force_login(UserFactory())
         response = self.client.get("/")
         self.assertRedirects(response, latest_event.get_absolute_url(), status_code=302)
+
+    def test_alert_page_has_navigation_and_search(self):
+        material = MaterialFactory()
+        self.client.force_login(UserFactory())
+        response = self.client.get("/")
+        self.assertTemplateUsed(response, "theme/alert.html")
+        # The search bar needs the script and the version of the materials
+        self.assertContains(response, "catalog/js/app.min")
+        self.assertEqual(
+            response.context["materials_thumbprint"],
+            material.last_modified.isoformat(),
+        )
+
+    def test_alert_page_lists_other_events(self):
+        event = EventFactory()
+        hidden_event = EventFactory(visible=False)
+        self.client.force_login(UserFactory())
+        response = self.client.get(hidden_event.get_absolute_url())
+        self.assertTemplateUsed(response, "theme/alert.html")
+        self.assertContains(response, event.get_absolute_url())
+        self.assertNotContains(response, hidden_event.name)

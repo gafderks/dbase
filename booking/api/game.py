@@ -7,6 +7,7 @@ from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.template.context_processors import csrf
 from django.template.loader import render_to_string
+from django.views.decorators.http import require_POST
 from rules.contrib.views import permission_required, objectgetter
 
 from booking.forms import GameForm, BookingForm
@@ -66,6 +67,7 @@ def _get_game_response(game, request):
     }
 
 
+@require_POST
 @permission_required("booking.change_game", fn=objectgetter(Game, "game_id"))
 def move_game(request, game_id, direction):
     game = get_object_or_404(Game, pk=game_id)
@@ -81,6 +83,7 @@ def move_game(request, game_id, direction):
     return JsonResponse({"success": True, **_get_game_response(game, request)})
 
 
+@require_POST
 @permission_required("booking.change_game", fn=objectgetter(Game, "game_id"))
 def delete_game(request, game_id):
     game = get_object_or_404(Game, pk=game_id)
@@ -106,10 +109,18 @@ def edit_game(request, game_id=None):
     """
     if game_id:
         game = get_object_or_404(Game, pk=game_id)
+        # The form changes the game, so first check the original game
+        if not request.user.has_perm("booking.change_game", game):
+            raise PermissionDenied("User may not edit game")
     else:
         game = Game(creator=request.user)
 
-    form = GameForm(request.POST or None, instance=game)
+    form = GameForm(
+        request.POST or None,
+        instance=game,
+        # The page can have several of these forms
+        auto_id="id_%s_" + uuid.uuid4().hex,
+    )
     if request.POST and form.is_valid():
         # check the permissions
         if not request.user.has_perm("booking.change_game", game):

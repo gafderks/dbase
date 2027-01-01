@@ -293,8 +293,8 @@ msgid "Material not found..."
 msgstr "Materiaal niet gevonden..."
 
 #: .\booking\forms.py:366
-msgid "Click to request \"<em>{}</em>\" anyway."
-msgstr "Klik om \"<em>{}</em>\" toch aan te vragen."
+msgid "Click or press Enter to request \"<em>{}</em>\" anyway."
+msgstr "Klik of druk op Enter om \"<em>{}</em>\" toch aan te vragen."
 
 #: .\booking\forms.py:380
 msgid "You must either choose a material or fill in a custom material."
@@ -759,10 +759,24 @@ msgstr "Je mag bewerken"
 msgid "You cannot edit"
 msgstr "Je kan niet bewerken"
 
-#: .\booking\templates\booking\event\event.html:59
-#: .\booking\templates\booking\event\event.html:60
-msgid "Event period"
-msgstr "Evenementsperiode"
+#: .\booking\templates\booking\event\event.html:76
+#, python-format
+msgid "opens %(time)s"
+msgstr "opent %(time)s"
+
+#: .\booking\templates\booking\event\event.html:78
+#, python-format
+msgid "%(time)s left"
+msgstr "nog %(time)s"
+
+#: .\booking\templates\booking\event\event.html:80
+#, python-format
+msgid "Privileged: %(time)s left"
+msgstr "MB: nog %(time)s"
+
+#: .\booking\templatetags\durations.py:16
+msgid " and "
+msgstr " en "
 
 #: .\booking\templates\booking\event\event.html:66
 msgid "Start booking period"

@@ -98,7 +98,7 @@ class MaterialListViewTest(TestCase):
             response, "&amp;rarr;", msg_prefix="the material description was escaped"
         )
         self.assertContains(
-            response, "&rarr;", msg_prefix="the material description does not match"
+            response, "→", msg_prefix="the material description does not match"
         )
 
     def test_catalog_descendant_categories_included(self):

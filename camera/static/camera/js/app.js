@@ -1,9 +1,8 @@
 import 'dbase/app';
 
-import $ from 'jquery';
-import 'bootstrap';
-
-import 'dbase/ajax_csrf';
+import 'dbase/autocomplete';
+import { request } from 'dbase/request';
+import 'catalog/catalog-modal';
 
 (function() {
   // The width and height of the captured photo. We will set the
@@ -32,10 +31,10 @@ import 'dbase/ajax_csrf';
   let currentMaterial = null;
 
   function startup() {
-    video = $('video')[0];
-    canvas = $('canvas')[0];
-    photo = $('.photo').find('img')[0];
-    startbutton = $('.camera-shutter')[0];
+    video = document.querySelector('video');
+    canvas = document.querySelector('canvas');
+    photo = document.querySelector('.photo img');
+    startbutton = document.querySelector('.camera-shutter');
 
     navigator.mediaDevices.getUserMedia({
       video: {
@@ -54,7 +53,7 @@ import 'dbase/ajax_csrf';
 
     video.addEventListener('canplay', () => {
       if (!streaming) {
-        display_width = $('video').width();
+        display_width = video.clientWidth;
         display_height = video.videoHeight / (video.videoWidth/display_width);
 
         stream_width = video.videoWidth;
@@ -80,44 +79,37 @@ import 'dbase/ajax_csrf';
       ev.preventDefault();
     }, false);
 
-    $('.camera-back').click(() => {
-      showCamera();
-    });
+    document.querySelector('.camera-back').addEventListener('click', showCamera);
 
-    let materials = [];
-    $('.material-item').each((i, elem) => {
-      const material = {
-        $elem: $(elem),
-        id: $(elem).data('id'),
-        name: $(elem).data('name'),
-        idx: i
-      };
-      materials.push(material);
-      $(elem).click(() => {
-        setMaterial(material);
-      });
+    const materials = [...document.querySelectorAll('.material-item')].map((elem, idx) => {
+      const material = { id: elem.dataset.id, name: elem.dataset.name, idx };
+      elem.addEventListener('click', () => setMaterial(material));
+      return material;
     });
     currentMaterial = materials[0];
 
     function nextMaterial() {
-      setMaterial(materials[currentMaterial.idx + 1]);
+      // Start over after the last material
+      setMaterial(materials[(currentMaterial.idx + 1) % materials.length]);
       showCamera();
     }
 
-    $('.camera-skip').click(() => nextMaterial());
+    document.querySelector('.camera-skip').addEventListener('click', nextMaterial);
 
-    $('.camera-save').click(() => {
-      $.ajax({
-        type: 'POST',
-        url: '/camera/upload',
-        data: { 
-          image: canvas.toDataURL('image/png'),
-          material: currentMaterial.id
-        }
-      }).done(() => {
-        nextMaterial();
-      });
-
+    document.querySelector('.camera-save').addEventListener('click', async () => {
+      try {
+        await request('/camera/upload', {
+          method: 'POST',
+          data: new URLSearchParams({
+            image: canvas.toDataURL('image/png'),
+            material: currentMaterial.id
+          })
+        });
+      } catch (error) {
+        console.error('The photo could not be saved', error);
+        return;
+      }
+      nextMaterial();
     });
 
     clearphoto();
@@ -125,7 +117,7 @@ import 'dbase/ajax_csrf';
 
   function setMaterial(material) {
     currentMaterial = material;
-    $('.camera-material strong').text(material.name);
+    document.querySelector('.camera-material strong').textContent = material.name;
   }
 
   // Fill the photo with an indication that none has been
@@ -162,13 +154,13 @@ import 'dbase/ajax_csrf';
   }
 
   function showPhoto() {
-    $('.photo').removeClass('d-none');
-    $('.camera').addClass('d-none');
+    document.querySelector('.photo').classList.remove('d-none');
+    document.querySelector('.camera').classList.add('d-none');
   }
 
   function showCamera() {
-    $('.photo').addClass('d-none');
-    $('.camera').removeClass('d-none');
+    document.querySelector('.photo').classList.add('d-none');
+    document.querySelector('.camera').classList.remove('d-none');
   }
 
   // Set up our event listener to run the startup process

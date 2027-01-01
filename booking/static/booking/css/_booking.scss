@@ -11,16 +11,17 @@ html {
     color: #007bff!important;
 }
 
+// The light background of the main navigation would make the white text unreadable
+.day-nav .nav-link.active:not(.active-secondary) {
+    background-color: var(--bs-nav-pills-link-active-bg);
+}
+
 .frosted {
     background-color: rgba(255, 255, 255, .95);
     @supports ((-webkit-backdrop-filter: blur(2em)) or (backdrop-filter: blur(2em))) {
         background-color: rgba(255, 255, 255, .6);
         backdrop-filter: blur(8px);
     }
-}
-
-.typeahead-materials.tt-hint[readonly] {
-    background: none 0% 0% / auto repeat scroll padding-box padding-box rgb(255, 255, 255);
 }
 
 // Adjust the scroll margin of all elements in booking-card body for sticky day navigation
@@ -62,6 +63,7 @@ ul.list-horizontal {
     }
 
     .booking {
+        position: relative; // the booking controls are positioned within the row
 
         td.booking-form {
             display: none;
@@ -79,6 +81,7 @@ ul.list-horizontal {
 
         .booking-controls {
             display: none;
+            top: 0;
             right: 0;
             background: linear-gradient(90deg, rgba(236,236,236,0) 0%, rgba(236,236,236,1) 30%, rgba(236,236,236,1));
             padding-left: 3rem;
@@ -114,7 +117,7 @@ ul.list-horizontal {
         }
 
         &.booking-duplicate {
-            background: lighten(#6c757d, 50%);
+            background: rgba(108, 117, 125, 0.12);
         }
 
         &.booking-duplicate-handler {
@@ -271,3 +274,9 @@ body:not(.editable) {
     }
 }
 
+@media print {
+    // The navigation next to the day is not printed
+    .day > .col-lg-9 {
+        width: 100%;
+    }
+}

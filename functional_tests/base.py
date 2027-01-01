@@ -40,7 +40,12 @@ def retry_stale(fn):
 
 
 @override_settings(
-    STATICFILES_STORAGE="django.contrib.staticfiles.storage.StaticFilesStorage",
+    STORAGES={
+        **settings.STORAGES,
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    },
     DEBUG=True,
 )
 @tag("functional")
@@ -63,7 +68,7 @@ class FunctionalTest(StaticLiveServerTestCase):
 
     @wait
     def wait_to_be_logged_in(self, user_label):
-        self.browser.find_element(By.CSS_SELECTOR, '[href="/users/logout/"]')
+        self.browser.find_element(By.CSS_SELECTOR, "#logout")
         navbar = self.browser.find_element(By.CSS_SELECTOR, ".navbar")
         self.assertIn(user_label, navbar.get_attribute("innerHTML"))
 
@@ -108,9 +113,11 @@ class FunctionalTest(StaticLiveServerTestCase):
         return value
 
     @wait
-    def check_if_typeahead_loaded(self):
+    def check_if_materials_loaded(self):
         self.assertIsNotNone(
-            self.get_from_local_storage("__/booking/api/material?format=json__data")
+            self.get_from_local_storage(
+                "autocomplete:/booking/api/material?format=json"
+            )
         )
 
     def scroll_to(self, element):

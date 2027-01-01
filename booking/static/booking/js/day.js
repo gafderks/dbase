@@ -1,50 +1,38 @@
+import { parseElement } from 'dbase/dom';
 import PartOfDay from './partofday.js';
 import Game from './game.js';
+import { updateScrollSpy } from './scroll-spy.js';
 
 export default class Day {
 
-  constructor($elem, date, evnt, group) {
-    this._$elem = $elem;
-    this._date = date || $elem.data('date');
-    this._$nav = $elem.find('.day-nav');
-    const $booking = $('#booking');
-    this._evnt = evnt || $booking.data('event');
-    this._group = group || $booking.data('group');
-
-    this._partOfDays = this._constructPartOfDays();
+  constructor(elem) {
+    this._elem = elem;
+    this._nav = elem.querySelector('.day-nav');
+    this._partOfDays = [...elem.querySelectorAll('.part-of-day')]
+      .map(partOfDay => new PartOfDay(partOfDay, this));
     Game.initCreateGameForm(this);
   }
 
   get elem() {
-    return this._$elem;
+    return this._elem;
   }
 
   getPartOfDay(code) {
     return this._partOfDays.find(partOfDay => partOfDay.partOfDayCode === code);
   }
 
-  sortGames(order, trigger_game=undefined) {
+  sortGames(order, triggerGame) {
     for (const partOfDay of this._partOfDays) {
-      partOfDay.sortGames(order, trigger_game);
+      partOfDay.sortGames(order, triggerGame);
     }
-    $('body').scrollspy('refresh');
+    updateScrollSpy();
   }
 
-  updateNavigation(nav) {
-    const $nav = $(nav);
-    this._$nav.replaceWith($nav);
-    this._$nav = $nav;
-    $('body').scrollspy('refresh');
-  }
-
-  _constructPartOfDays() {
-    let partOfDays = [];
-    this._$elem.find('.part-of-day').each((i, elem) => {
-      const pod = new PartOfDay($(elem), this);
-      $(elem).data('part-of-day', pod);
-      partOfDays.push(pod);
-    });
-    return partOfDays;
+  updateNavigation(html) {
+    const nav = parseElement(html);
+    this._nav.replaceWith(nav);
+    this._nav = nav;
+    updateScrollSpy();
   }
 
 }

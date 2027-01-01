@@ -1,6 +1,6 @@
 from adminsortable.models import SortableMixin
 from django.db import models
-from django.db.models import Q
+from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from mptt.models import TreeManyToManyField
 
@@ -89,27 +89,42 @@ class ListViewFilter(SortableMixin):
     def filter_bookings(self, bookings):
         """
         Filters the bookings into bookings that satisfy the filters and bookings that do
-        not.
+        not. This does not use the database, so prefetch the materials and their
+        categories.
 
-        :param QuerySet[Booking] bookings: bookings
-        :return Tuple[QuerySet[Booking], QuerySet[Booking]]: included and excluded
-        bookings
+        :param Iterable[Booking] bookings: bookings
+        :return Tuple[List[Booking], List[Booking]]: included and excluded bookings
         """
-        # Remove custom materials that have no material key
-        filters = Q(material__isnull=False)
-        if self.gm is not None:
-            filters &= Q(material__gm=self.gm)
-        if self.included_categories.exists():
-            filters &= Q(
-                material__categories__in=get_all_subcategories(self.included_categories)
-            )
-        if self.excluded_categories.exists():
-            filters &= ~Q(
-                material__categories__in=get_all_subcategories(self.excluded_categories)
-            )
-        in_set = bookings.filter(filters).distinct()
-        out_set = bookings.filter(~filters).distinct()
+        in_set, out_set = [], []
+        for booking in bookings:
+            (in_set if self._matches(booking) else out_set).append(booking)
         return in_set, out_set
+
+    @cached_property
+    def _included_category_ids(self):
+        return {c.pk for c in get_all_subcategories(self.included_categories)}
+
+    @cached_property
+    def _excluded_category_ids(self):
+        return {c.pk for c in get_all_subcategories(self.excluded_categories)}
+
+    def _matches(self, booking):
+        """
+        :param Booking booking: booking
+        :return bool: whether the booking belongs to the in-set
+        """
+        material = booking.material
+        if material is None:
+            # Custom materials do not belong to any filter
+            return False
+        if self.gm is not None and material.gm != self.gm:
+            return False
+        category_ids = {category.pk for category in material.categories.all()}
+        if self._included_category_ids and not (
+            category_ids & self._included_category_ids
+        ):
+            return False
+        return not category_ids & self._excluded_category_ids
 
 
 class ListView:
@@ -120,45 +135,40 @@ class ListView:
          ListView
         """
         if filters is None:
-            filters = ListView.DEFAULT_FILTERS
+            # Copy the queryset, as a queryset remembers its results
+            filters = ListView.DEFAULT_FILTERS.all()
         self.filters = filters
 
-    def _sorted_bookings(self, bookings_queryset):
+    def _sorted_bookings(self, bookings):
         """
-        Converts a queryset of bookings into a list that gets sorted first on category
-        and then on material name.
-        :param Booking[] bookings_queryset: bookings
+        Sorts bookings first on category and then on material name.
+        :param Iterable[Booking] bookings: bookings
         :return list: sorted list of Booking
         """
         return sorted(
-            list(bookings_queryset),
+            bookings,
             key=lambda b: (b.display_category.lower(), str(b).lower()),
         )
 
-    def get_lists(self, bookings_queryset):
+    def get_lists(self, bookings):
         """
-        Runs the ListViewFilters on the supplied bookings queryset.
+        Runs the ListViewFilters on the supplied bookings.
         The resulting bookings are sorted on category and material name.
-        :param Booking[] bookings_queryset: bookings
+        :param Iterable[Booking] bookings: bookings
         :return List[Tuple[ListViewFilter, List[Booking]]]: list of tuples with list
          view filters and the allocated bookings
         """
         lists = []
-        out_set = bookings_queryset
+        # The filters keep the order of the bookings
+        out_set = self._sorted_bookings(bookings)
         for _filter in self.filters:
             in_set, out_set = _filter.filter_bookings(out_set)
-            bookings = self._sorted_bookings(in_set)
-            if len(bookings) > 0:
-                lists.append((_filter, bookings))
+            if in_set:
+                lists.append((_filter, in_set))
 
-        if out_set.count() > 0:
+        if out_set:
             # Append leftover bookings
-            lists.append(
-                (
-                    ListViewFilter(name=_("Common materials")),
-                    self._sorted_bookings(out_set),
-                )
-            )
+            lists.append((ListViewFilter(name=_("Common materials")), out_set))
 
         return lists
 

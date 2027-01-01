@@ -23,7 +23,7 @@ class TestNavigationMixin(TestCase):
         self.assertEqual(
             context["current_event"], None, "there should be no current event"
         )
-        self.assertEqual(context["typeahead_thumbprint"], "never")
+        self.assertEqual(context["materials_thumbprint"], "never")
 
     def test_get_context_data_not_empty(self):
         latest_event = EventFactory()
@@ -37,7 +37,7 @@ class TestNavigationMixin(TestCase):
         self.assertEqual(list(context["events"]), [latest_event, other_event])
         self.assertEqual(context["current_event"], latest_event)
         self.assertEqual(
-            context["typeahead_thumbprint"], booking.material.last_modified.isoformat()
+            context["materials_thumbprint"], booking.material.last_modified.isoformat()
         )
 
 
@@ -71,7 +71,7 @@ class TestBookingPageMixin(TestCase):
             ],
         )
 
-        for key in ["events", "current_event", "typeahead_thumbprint"]:
+        for key in ["events", "current_event", "materials_thumbprint"]:
             self.assertIn(
                 key,
                 context,

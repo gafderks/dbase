@@ -122,7 +122,7 @@ class GameViewPage(EventViewPage):
         )
 
     def add_booking(self, game_id, amount, material_text, partial_material_text=None):
-        self.test.check_if_typeahead_loaded()
+        self.test.check_if_materials_loaded()
         # TODO add workweek and comment
         game_card = self.test.browser.find_element(By.ID, f"game{game_id}")
         num_bookings_before = self.get_number_of_bookings(context=game_card)
@@ -231,7 +231,9 @@ class GameViewPage(EventViewPage):
 
     def delete_game(self, game_id, cancel=False):
         # Find the game on the page
-        game_card = self.test.browser.find_element(By.ID, f"game{game_id}")
+        game_card = self.test.wait_for(
+            lambda: self.test.browser.find_element(By.ID, f"game{game_id}")
+        )
         game_name = game_card.find_element(By.CSS_SELECTOR, ".game-name").text
 
         num_games_before = self.get_number_of_games()
@@ -251,11 +253,13 @@ class GameViewPage(EventViewPage):
             )
         )
 
+        self.wait_until_modal_is_open(delete_confirmation)
+
         if cancel:
             # Click the cancel button
             self.test.wait_for(
                 lambda: delete_confirmation.find_element(
-                    By.CSS_SELECTOR, 'button[data-dismiss="modal"]'
+                    By.CSS_SELECTOR, 'button[data-bs-dismiss="modal"]'
                 ).click()
             )
 

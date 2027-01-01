@@ -96,7 +96,7 @@ class EventViewPage(object):
     def _edit_booking(
         self, booking_id, amount, material_text, partial_material_text=None
     ):
-        self.test.check_if_typeahead_loaded()
+        self.test.check_if_materials_loaded()
         # Find the booking on the page
         booking = self.test.browser.find_element(
             By.CSS_SELECTOR, f'.booking[data-id="{booking_id}"]'
@@ -126,8 +126,10 @@ class EventViewPage(object):
 
         # Fill in the new details
         # Type the material name
-        material_input = self.test.browser.find_element(
-            By.ID, f"id_booking_material_{booking_id}"
+        material_input = self.test.wait_for(
+            lambda: self.test.browser.find_element(
+                By.ID, f"id_booking_material_{booking_id}"
+            )
         )
         for _ in range(len(booking_name)):
             material_input.send_keys(Keys.BACK_SPACE)
@@ -167,10 +169,26 @@ class EventViewPage(object):
 
         return booking_id
 
+    def wait_until_modal_is_open(self, modal):
+        """Bootstrap ignores closing a modal while it is still being opened."""
+        self.test.wait_for(
+            lambda: self.test.assertTrue(
+                self.test.browser.execute_script(
+                    "const [modal] = arguments;"
+                    "return modal.classList.contains('show')"
+                    " && !modal.getAnimations({subtree: true}).length;",
+                    modal,
+                ),
+                "the modal was not opened",
+            )
+        )
+
     def delete_booking(self, booking_id, cancel=False):
         # Find the booking on the page
-        booking = self.test.browser.find_element(
-            By.CSS_SELECTOR, f'.booking[data-id="{booking_id}"]'
+        booking = self.test.wait_for(
+            lambda: self.test.browser.find_element(
+                By.CSS_SELECTOR, f'.booking[data-id="{booking_id}"]'
+            )
         )
         booking_name = booking.find_element(By.CSS_SELECTOR, ".booking-name").text
 
@@ -193,11 +211,13 @@ class EventViewPage(object):
             )
         )
 
+        self.wait_until_modal_is_open(delete_confirmation)
+
         if cancel:
             # Click the cancel button
             self.test.wait_for(
                 lambda: delete_confirmation.find_element(
-                    By.CSS_SELECTOR, 'button[data-dismiss="modal"]'
+                    By.CSS_SELECTOR, 'button[data-bs-dismiss="modal"]'
                 ).click()
             )
 

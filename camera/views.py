@@ -6,10 +6,11 @@ from django.http import JsonResponse
 from django.views.generic import TemplateView
 from django.views import View
 
+from booking.mixins import NavigationMixin
 from booking.models import Material, MaterialImage
 
 
-class CameraView(PermissionRequiredMixin, TemplateView):
+class CameraView(PermissionRequiredMixin, NavigationMixin, TemplateView):
     permission_required = "booking.change_material"
     template_name = "camera/camera.html"
 
@@ -35,8 +36,7 @@ class UploadImageView(PermissionRequiredMixin, View):
         _, imgstr = request.POST["image"].split(";base64,")
         image = ContentFile(base64.b64decode(imgstr), name="camera.png")
 
-        material_image = MaterialImage(image=image, material=material).save()
-        print(material_image)
+        MaterialImage(image=image, material=material).save()
 
         return JsonResponse({"status": "success"})
 

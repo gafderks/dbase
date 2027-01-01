@@ -1,17 +1,19 @@
-import $ from 'jquery';
-import 'popper.js';
-import 'bootstrap';
-import 'bootstrap4-toggle';
 import Autocomplete from 'dbase/autocomplete';
+import { initTooltips, parseElement } from 'dbase/dom';
+import { request, submit } from 'dbase/request';
+
+/* global gettext */
+
+function getAutocomplete(form) {
+  return Autocomplete.getAutocomplete(form.querySelector('.material-autocomplete'));
+}
 
 export default class Booking {
 
-  constructor($elem, container, id) {
-    this._$elem = $elem;
+  constructor(elem, container) {
+    this._elem = elem;
     this._container = container; // BookingContainer
-    this._id = id || $elem.data('id');
-    this._autocomplete = undefined;
-    this._$checkbox = this._$elem.find('.booking-check input');
+    this._id = elem.dataset.id;
     this._attachEvents();
   }
 
@@ -20,224 +22,190 @@ export default class Booking {
   }
 
   get elem() {
-    return this._$elem;
+    return this._elem;
   }
 
-  get material_id() {
-    return this._$elem.data('material-id');
+  get materialId() {
+    return this._elem.dataset.materialId;
   }
 
-  get material_name() {
-    return this._$elem.data('material-name');
+  get gameId() {
+    return this._elem.dataset.gameId;
   }
 
-  get game_id() {
-    return this._$elem.data('game-id');
+  get groupId() {
+    return this._elem.querySelector('[data-group-id]')?.dataset.groupId;
   }
 
-  get group_id() {
-    return this._$elem.find('[data-group-id]').data('group-id');
-  }
-
+  /**
+   * The amount is NaN if it is not numerical.
+   */
   get amount() {
-    return this._$elem.data('amount');
+    return Number(this._elem.dataset.amount);
   }
 
   get stock() {
-    return this._$elem.data('stock');
+    return this._elem.dataset.stock;
   }
 
   get checkboxStatus() {
-    if (this._$checkbox.prop('indeterminate')) {
-      return 'indeterminate';
-    } else {
-      return this._$checkbox.prop('checked');
-    }
+    return this._checkbox.indeterminate ? 'indeterminate' : this._checkbox.checked;
   }
 
   set checkboxStatus(status) {
-    if (status === null) {
-      // nothing
-      return;
-    } else if (status === 'true' || status === true) {
-      this._$checkbox.prop('checked', true);
-      this._$checkbox.prop('indeterminate', false);
-    } else if (status === 'false' || status === false) {
-      this._$checkbox.prop('checked', false);
-      this._$checkbox.prop('indeterminate', false);
-    } else if (status === 'indeterminate') {
-      this._$checkbox.prop('indeterminate', true);
-    } else {
-      console.error('Unsupported status');
+    this._checkbox.indeterminate = status === 'indeterminate';
+    if (status !== 'indeterminate') {
+      this._checkbox.checked = status;
     }
-    this._save_checkbox_status(status);
+    this._saveCheckboxStatus();
+  }
+
+  _attachFormEvents() {
+    const form = this._elem.querySelector('form.booking-form');
+    this._autocomplete = getAutocomplete(form);
+    // Attach update method to update button
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      this.update(form);
+    });
+    // Form reset button
+    form.addEventListener('reset', () => this.toggleForm());
+  }
+
+  /**
+   * Shows the form, and loads it first if this is the first time.
+   */
+  async _openForm() {
+    if (!this._autocomplete) {
+      const buttons = this._elem.querySelectorAll('.btn.edit-booking');
+      // Prevents loading the form twice
+      buttons.forEach(button => button.classList.add('disabled'));
+      try {
+        const response = await request(this._elem.dataset.formUrl);
+        const data = await response.json();
+        this._elem.querySelector('td.booking-form').innerHTML = data.form_html;
+        this._attachFormEvents();
+      } catch (error) {
+        console.error('The form could not be loaded', error);
+        window.alert(
+          gettext('The form could not be loaded. Reload the page and try again.')
+        );
+        return;
+      } finally {
+        buttons.forEach(button => button.classList.remove('disabled'));
+      }
+    }
+    // The field contains the id of the material, this changes it to the name. It also
+    // removes changes that were canceled.
+    this._autocomplete.reset();
+    this.toggleForm();
   }
 
   _attachEvents() {
-    // Init Typeahead
-    const $bookingForm = this._$elem.find('form.booking-form');
-    this._autocomplete = Autocomplete.getAutocomplete($bookingForm.find('.typeahead-materials'));
-    // Attach update method to update button
-    $bookingForm.submit(e => {
-      e.preventDefault();
-      this.update(e.currentTarget);
-    });
-    // Booking edit button
-    this._$elem.find('.btn.edit-booking').click(() => {
-      // Reset the value of the typeahead to the initial value
-      this._autocomplete.reset();
-      this.toggleForm();
-    });
-    // Form reset button
-    $bookingForm.on('reset', () => this.toggleForm());
-    // Bootstrap toggles
-    this._$elem.find('[data-toggle=toggle][type=checkbox]').each((i, elem) => {
-      $(elem).bootstrapToggle({
-        on: $(elem).data('on'),
-        off: $(elem).data('off'),
+    // The form is loaded when it is opened
+    this._autocomplete = undefined;
+    // There are separate buttons for small and large screens
+    for (const button of this._elem.querySelectorAll('.btn.edit-booking')) {
+      button.addEventListener('click', () => this._openForm());
+    }
+    for (const button of this._elem.querySelectorAll('.delete-booking')) {
+      button.addEventListener('click', () => {
+        const modal = document.getElementById('deleteBookingModal');
+        const bookingName = this._elem.querySelector('.booking-name').textContent;
+        modal.querySelector('.booking-name').textContent = bookingName.trim();
+        // This replaces the handler of the previous booking
+        modal.querySelector('.confirm-delete').onclick = () => this.update(button);
       });
-      // FIXME Set the width of the checkbox. https://github.com/gitbrent/bootstrap4-toggle/issues/26#issuecomment-581728024
-      $(elem).parent().css({
-        height: '2.5rem',
-        width: '112px'
-      });
-    });
-    // Booking delete button
-    this._$elem.find('.delete-booking').click(e => {
-      const $modal = $('#deleteBookingModal');
-      const bookingName = this._$elem.find('.booking-name').text();
-      $modal.find('.booking-name').text($.trim(bookingName));
-      $modal.find('.confirm-delete').off().click(() => {
-        this.update(e.currentTarget);
-      });
-    });
-    // Tooltip
-    this._$elem.find('[data-toggle="tooltip"]').tooltip();
+    }
+    initTooltips(this._elem);
     // Checkboxes retrieve status
-    this._retrieve_checkbox_status();
+    this._checkbox = this._elem.querySelector('.booking-check input');
+    this._retrieveCheckboxStatus();
     // Checkbox indeterminate on double click
-    this._$elem.find('.booking-check label').bind('dblclick', () => {
+    this._elem.querySelector('.booking-check label').addEventListener('dblclick', () => {
       window.getSelection().removeAllRanges(); // Remove accidental text selection
-      this._$checkbox.prop('indeterminate', true);
-      this._save_checkbox_status('indeterminate');
+      this.checkboxStatus = 'indeterminate';
       this._container.onBookingCheckboxChanged();
     });
-    this._$elem.find('.booking-check input').change(() => {
-      this._save_checkbox_status(this._$checkbox.prop('checked'));
+    this._checkbox.addEventListener('change', () => {
+      this._saveCheckboxStatus();
       this._container.onBookingCheckboxChanged();
     });
   }
 
   toggleForm() {
-    this._$elem.toggleClass('display-form');
+    this._elem.classList.toggle('display-form');
   }
 
-  update(trigger) {
-    const $trigger = $(trigger);
-    const form_data = $trigger.serializeArray();
-    if (form_data.length) {
-      if (this._autocomplete.selectedItem.id === this._autocomplete.selectedItem.name) {
-        // Custom item
-        form_data.find(input => input.name === 'material').value = '';
-        form_data.find(input => input.name === 'custom_material').value = this._autocomplete.selectedItem.name;
-      } else {
-        // Set the material to the selected item
-        form_data.find(input => input.name === 'material').value = this._autocomplete.selectedItem.id;
-        form_data.find(input => input.name === 'custom_material').value = '';
-      }
+  async update(trigger) {
+    const isDelete = trigger.classList.contains('delete-booking');
+    const data = await submit(trigger, isDelete ? {} : this._autocomplete.formValues);
+    if (!data) {
+      return;
     }
-    $.ajax({
-      url: $trigger.attr('action') || $trigger.data('action'),
-      cache: 'false',
-      dataType: 'json',
-      type: $trigger.attr('method') || $trigger.data('method'),
-      data: $.param(form_data),
-      success: data => {
-        if (!(data['success'])) {
-          $trigger.replaceWith(data['form_html']);
-        } else {
-          if ($trigger.hasClass('booking-form-update')) {
-            const $newBooking = $(data['booking_html']);
-            this._$elem.replaceWith($newBooking);
-            this._$elem = $newBooking;
-            this._attachEvents();
-            this._container.onBookingChanged(this);
-          } else if ($trigger.hasClass('delete-booking')) {
-            this.delete();
-          }
-        }
-      },
-      error: (jqXHR, textStatus, errorThrown) => {
-        console.log(textStatus);
-        console.log(errorThrown);
-      }
-    });
+    if (!data.success) {
+      trigger.replaceWith(parseElement(data.form_html));
+      // The form now shows the errors, make it work like the previous one
+      const { selectedItem } = this._autocomplete;
+      this._attachFormEvents();
+      this._autocomplete.selectedItem = selectedItem;
+    } else if (isDelete) {
+      this._container.removeBooking(this);
+    } else {
+      const newElem = parseElement(data.booking_html);
+      this._elem.replaceWith(newElem);
+      this._elem = newElem;
+      this._attachEvents();
+      this._container.onBookingChanged(this);
+    }
   }
 
-  static create(trigger, game) {
-    const $trigger = $(trigger);
-    const form_data = $trigger.serializeArray();
-    const autocomplete = Autocomplete.getAutocomplete($trigger.find('.typeahead-materials'));
-    if (form_data.length) {
-      if (autocomplete.selectedItem.id === autocomplete.selectedItem.name) {
-        // Custom item
-        form_data.find(input => input.name === 'material').value = '';
-        form_data.find(input => input.name === 'custom_material').value = autocomplete.selectedItem.name;
-      } else {
-        // Set the material to the selected item
-        form_data.find(input => input.name === 'material').value = autocomplete.selectedItem.id;
-        form_data.find(input => input.name === 'custom_material').value = '';
-      }
+  static async create(form, game) {
+    const autocomplete = getAutocomplete(form);
+    const data = await submit(form, autocomplete.formValues);
+    if (!data) {
+      return;
     }
-    $.ajax({
-      url: $trigger.attr('action') || $trigger.data('action'),
-      cache: 'false',
-      dataType: 'json',
-      type: $trigger.attr('method') || $trigger.data('method'),
-      data: $.param(form_data),
-      success: (data) => {
-        if (!(data['success'])) {
-          $trigger.replaceWith(data['form_html']);
-        } else {
-          // Construct new booking and add it to the game
-          const newBooking = new Booking($(data['booking_html']), game);
-          game.addBooking(newBooking);
-          // Reset the form
-          $trigger.find('[name=amount], [name=workweek], [name=comment]').val('');
-          autocomplete.reset();
-          // Move cursor to the material field
-          $trigger.find('.typeahead-materials').focus();
-        }
-      },
-      error: function (jqXHR, textStatus, errorThrown) {
-        console.log(textStatus);
-        console.log(errorThrown);
-      }
-    });
+    if (!data.success) {
+      form.replaceWith(parseElement(data.form_html));
+      // The form now shows the errors, make it work like the previous one
+      const newForm = Booking.initCreateBookingForm(game);
+      getAutocomplete(newForm).selectedItem = autocomplete.selectedItem;
+      return;
+    }
+    // Construct new booking and add it to the game
+    game.addBooking(new Booking(parseElement(data.booking_html), game));
+    // Reset the form, but keep the workweek for the next booking
+    for (const field of form.querySelectorAll('[name=amount], [name=comment]')) {
+      field.value = '';
+    }
+    autocomplete.reset();
+    // Move cursor to the material field
+    form.querySelector('.material-autocomplete').focus();
   }
 
   static initCreateBookingForm(game) {
-    const $form = game.elem.find('.booking-form-create');
-    Autocomplete.getAutocomplete($form.find('.typeahead-materials'));
-    $form.submit(e => {
-      e.preventDefault();
-      Booking.create(e.currentTarget, game);
-    });
-    return $form;
+    const form = game.elem.querySelector('.booking-form-create');
+    // The form is only there if the user may add bookings
+    if (form) {
+      getAutocomplete(form);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        Booking.create(form, game);
+      });
+    }
+    return form;
   }
 
-  _retrieve_checkbox_status() {
-    this.checkboxStatus = window.localStorage.getItem(this._$checkbox.attr('id'));
+  _retrieveCheckboxStatus() {
+    const status = window.localStorage.getItem(this._checkbox.id);
+    if (status !== null) {
+      this.checkboxStatus = status === 'indeterminate' ? status : status === 'true';
+    }
   }
 
-  _save_checkbox_status(status) {
-    window.localStorage.setItem(this._$checkbox.attr('id'), status);
+  _saveCheckboxStatus() {
+    window.localStorage.setItem(this._checkbox.id, this.checkboxStatus);
   }
-
-  delete() {
-    this._$elem.remove();
-    this._container.removeBooking(this);
-  }
-
 
 }

@@ -3,12 +3,12 @@ from django.shortcuts import redirect
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import View
 
+from booking.mixins import NavigationMixin
 from booking.models import Event
-from dbase.mixins import UserAlertMixin
 from dbase.user_alert_exception import UserAlertException
 
 
-class HomeView(LoginRequiredMixin, UserAlertMixin, View):
+class HomeView(LoginRequiredMixin, NavigationMixin, View):
     """
     Redirects user to the most recent open event or shows a message that there are no
     open events.

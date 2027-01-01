@@ -13,16 +13,16 @@ class EventManager(models.Manager):
     @staticmethod
     def viewable(user):
         query = Event.objects.all()
-        if not user.has_perm("booking.can_view_hidden_events"):
+        if not user.has_perm("booking.view_hidden_events"):
             query = query.filter(visible=True)
         return query
 
     @staticmethod
     def editable(user):
         query = Event.objects.viewable(user)
-        if not user.has_perm("booking.can_book_on_locked_events"):
+        if not user.has_perm("booking.book_on_locked_events"):
             query = query.filter(locked=False, privileged_booking_end__gt=now())
-        if not user.has_perm("booking.can_book_on_privileged_events"):
+        if not user.has_perm("booking.book_on_privileged_events"):
             query = query.filter(booking_end__gt=now())
         return query
 

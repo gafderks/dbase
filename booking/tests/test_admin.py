@@ -5,7 +5,15 @@ from django.urls import reverse
 from booking.admin import RateClassAdmin
 from booking.forms import RateClassForm
 from booking.models import RateClass
-from booking.tests.factories import RateClassFactory, MaterialFactory, CategoryFactory
+from booking.tests.factories import (
+    CategoryFactory,
+    EventFactory,
+    LocationFactory,
+    MaterialAliasFactory,
+    MaterialFactory,
+    RateClassFactory,
+)
+from booking.tests.factories.list_view_filter import ListViewFilterFactory
 from tests.utils import english
 from users.tests.factories import SuperUserFactory, UserFactory, RoleFactory
 
@@ -20,6 +28,38 @@ class MaterialAdminTest(TestCase):
         )
         self.assertContains(response, "Camera")
         self.assertContains(response, reverse("camera:index"))
+
+    def test_list_materials(self):
+        with_image = MaterialFactory()
+        without_image = MaterialFactory(images=[])
+        self.client.force_login(SuperUserFactory())
+        response = self.client.get(reverse("admin:booking_material_changelist"))
+        self.assertContains(response, with_image.name)
+        self.assertContains(response, without_image.name)
+        self.assertContains(response, with_image.images.first().image.url)
+
+
+class AdminPagesTest(TestCase):
+    def test_pages_load_with_data(self):
+        self.client.force_login(SuperUserFactory())
+        for factory in [
+            CategoryFactory,
+            EventFactory,
+            ListViewFilterFactory,
+            LocationFactory,
+            MaterialAliasFactory,
+            MaterialFactory,
+            RateClassFactory,
+        ]:
+            obj = factory()
+            name = f"admin:booking_{obj._meta.model_name}"
+            for url in [
+                reverse(f"{name}_changelist"),
+                reverse(f"{name}_add"),
+                reverse(f"{name}_change", args=[obj.pk]),
+            ]:
+                with self.subTest(url=url):
+                    self.assertEqual(self.client.get(url).status_code, 200)
 
 
 class RateClassAdminTest(TestCase):
