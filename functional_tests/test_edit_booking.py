@@ -114,3 +114,24 @@ class EditBookingTest(FunctionalTest):
         self.find(checkbox).click()
         self.browser.refresh()
         self.assertFalse(self.find(checkbox).is_selected())
+
+    def test_comment_has_own_row(self):
+        for width in [1400, 500]:
+            with self.subTest(width=width):
+                self.browser.set_window_size(width, 900)
+                self.browser.refresh()
+                # The buttons for small screens are only visible after selecting a booking
+                self.browser.execute_script(
+                    "arguments[0].click()", self.find(".edit-booking")
+                )
+                self.wait_for(
+                    lambda: self.assertTrue(self.find("[name=comment]").is_displayed())
+                )
+                form = self.find("form").rect
+                comment = self.find("[name=comment]").rect
+                self.assertGreater(comment["width"], 0.9 * form["width"])
+                for name in ["material", "amount"]:
+                    field = self.find(f"[name={name}]").rect
+                    self.assertLessEqual(field["y"] + field["height"], comment["y"])
+                button = self.find("[type=submit]").rect
+                self.assertGreaterEqual(button["y"], comment["y"] + comment["height"])

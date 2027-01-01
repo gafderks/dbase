@@ -311,11 +311,29 @@ class BookingForm(forms.ModelForm):
         if self.instance.custom_material:
             material_id = self.instance.custom_material
             material_name = self.instance.custom_material
+        if self.instance.id:
+            # There is no space for the comment next to the other fields and the buttons
+            material_class, amount_class, comment_class = "col-8", "col-4", "col-12"
+        else:
+            material_class = "col-8 col-xl-3 mb-xl-0"
+            amount_class = "col-4 col-xl-2 mb-xl-0"
+            comment_class = "col mb-xl-0"
+        workweek = Field(
+            "workweek",
+            template="crispy/checkbox.html",
+            wrapper_class="col-auto px-1 mb-xl-0",
+        )
+        comment = Field(
+            "comment",
+            template="crispy/floating-labels.html",
+            wrapper_class=f"{comment_class} px-1",
+            title=__("Comment"),
+        )
         self.helper.layout = Layout(
             Div(
                 Field(
                     "material",
-                    wrapper_class="col-8 col-xl-3 px-1 mb-xl-0",
+                    wrapper_class=f"{material_class} px-1",
                     css_class="material-autocomplete floating-label-size",
                     placeholder=__("Material") + "*",
                     autocomplete="off",
@@ -332,21 +350,11 @@ class BookingForm(forms.ModelForm):
                 Field(
                     "amount",
                     template="crispy/floating-labels.html",
-                    wrapper_class="col-4 col-xl-2 px-1 mb-xl-0",
+                    wrapper_class=f"{amount_class} px-1",
                     autocomplete="off",
                     title=__("Amount"),
                 ),
-                Field(
-                    "workweek",
-                    template="crispy/checkbox.html",
-                    wrapper_class="col-auto px-1 mb-xl-0",
-                ),
-                Field(
-                    "comment",
-                    template="crispy/floating-labels.html",
-                    wrapper_class="col px-1 mb-xl-0",
-                    title=__("Comment"),
-                ),
+                *([comment, workweek] if self.instance.id else [workweek, comment]),
                 Div(
                     Submit(
                         "submit",
