@@ -8,6 +8,10 @@ import Booking from './booking.js';
 export default class BookingContainer {
 
   constructor(elem) {
+    this._setElem(elem);
+  }
+
+  _setElem(elem) {
     this._elem = elem;
     this._bookings = [...elem.querySelectorAll('.booking')]
       .map(booking => new Booking(booking, this));

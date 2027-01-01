@@ -118,7 +118,8 @@ export default class Game extends BookingContainer {
     if (trigger.classList.contains('game-form-update')) {
       const newElem = parseElement(data.game_html);
       this._elem.replaceWith(newElem);
-      this._elem = newElem;
+      // The bookings are replaced as well
+      this._setElem(newElem);
       this.order = Number(newElem.dataset.order);
       this.partOfDayCode = newElem.dataset.partOfDayCode;
       this._attachEvents();
