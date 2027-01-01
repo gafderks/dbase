@@ -4,6 +4,7 @@
 {% load dictionary %}
 {% load static %}
 {% load humanize %}
+{% load durations %}
 
 {% block window_title %}
   {% if current_group %}
@@ -63,11 +64,11 @@
         {# A relative time is of no use on paper #}
         <div class="booking-deadline small text-muted d-print-none">
           {% if current_event.booking_status == "NS" %}
-            {% blocktranslate with time=current_event.booking_start|naturaltime %}opens {{ time }}{% endblocktranslate %}
+            {% blocktranslate with time=current_event.booking_start|naturaltime|join_with_and %}opens {{ time }}{% endblocktranslate %}
           {% elif current_event.booking_status == "OP" %}
-            {% blocktranslate with time=current_event.booking_end|timeuntil %}{{ time }} left{% endblocktranslate %}
+            {% blocktranslate with time=current_event.booking_end|timeuntil|join_with_and %}{{ time }} left{% endblocktranslate %}
           {% elif current_event.booking_status == "PR" %}
-            {% blocktranslate with time=current_event.privileged_booking_end|timeuntil %}Privileged: {{ time }} left{% endblocktranslate %}
+            {% blocktranslate with time=current_event.privileged_booking_end|timeuntil|join_with_and %}Privileged: {{ time }} left{% endblocktranslate %}
           {% endif %}
         </div>
       </div>

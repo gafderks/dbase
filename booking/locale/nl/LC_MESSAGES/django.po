@@ -774,6 +774,10 @@ msgstr "nog %(time)s"
 msgid "Privileged: %(time)s left"
 msgstr "MB: nog %(time)s"
 
+#: .\booking\templatetags\durations.py:16
+msgid " and "
+msgstr " en "
+
 #: .\booking\templates\booking\event\event.html:66
 msgid "Start booking period"
 msgstr "Startdatum reserveringsperiode"
