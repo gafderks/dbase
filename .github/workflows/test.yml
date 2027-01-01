@@ -53,7 +53,8 @@ jobs:
           node-version: 24
           cache: 'npm'
       - name: Install NPM dependencies
-        run: npm ci
+        # NODE_ENV is production, but the linter is a development dependency
+        run: npm ci --include=dev
 
       - name: Lint and build frontend
         run: |
