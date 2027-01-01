@@ -2,6 +2,7 @@ from datetime import timedelta, timezone
 
 import factory
 from django.utils.text import slugify
+from django.utils.timezone import localdate
 
 from booking.models import Event
 
@@ -21,7 +22,9 @@ class EventFactory(factory.django.DjangoModelFactory):
         lambda o: o.privileged_booking_end + timedelta(days=3)
     )
     event_start = factory.LazyAttribute(
-        lambda o: o.privileged_booking_end + timedelta(days=24)
+        # A date, as the database does not store the time
+        lambda o: localdate(o.privileged_booking_end)
+        + timedelta(days=24)
     )
     event_end = factory.LazyAttribute(lambda o: o.event_start + timedelta(days=5))
     visible = True
