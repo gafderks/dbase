@@ -39,3 +39,11 @@ body.editable .booking-status {
 .booking-status small {
   font-size: .7em;
 }
+
+.tooltip.booking-dates {
+  --bs-tooltip-max-width: 20rem;
+
+  .tooltip-inner > div + div {
+    margin-top: .5rem;
+  }
+}

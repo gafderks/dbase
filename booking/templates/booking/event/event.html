@@ -35,52 +35,42 @@
 
   <div class="row">
     <div class="col-md-8">
-      <h1>{{ current_event.name }}</h1>
+      <h1 class="mb-1">{{ current_event.name }}</h1>
+      {# Leaves out the month and year of the first day if they are the same as of the last day #}
+      <p class="event-period fs-5 text-muted mb-2">
+        {% with first=current_event.event_start last=current_event.event_end %}
+          {% if first != last %}{{ first|date:"j" }}{% if first.year != last.year %} {{ first|date:"F Y" }}{% elif first.month != last.month %} {{ first|date:"F" }}{% endif %} –{% endif %}
+          {{ last|date:"j F Y" }}
+        {% endwith %}
+      </p>
     </div>
-    <div class="col-md-4 text-center text-md-end my-2 my-md-0">
-      <div class="h2">
-        <div data-bs-toggle="tooltip" data-bs-placement="top" title="{% trans "Booking status" %}"
-             class="badge text-bg-secondary booking-status status-{{ current_event.booking_status.value }}">
-          {{ current_event.booking_status.label }}<br/>
-          {% has_perm 'booking.book_on_event' user current_event as can_book_on_event %}
-          {% if can_book_on_event %}
-            <small class="fw-light">{% trans "You may edit" %}</small>
-          {% else %}
-            <small class="fw-light">{% trans "You cannot edit" %}</small>
+    <div class="col-md-4 text-center text-md-end mt-2 mt-md-0 mb-4">
+      {# Focusable such that the dates are also available on a touch screen and with the keyboard #}
+      <div class="d-inline-block text-center" tabindex="0"
+           data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true" data-bs-custom-class="booking-dates"
+           title='<div>{% trans "Start booking period" %}<br><strong>{{ current_event.booking_start|date:"j F Y H:i" }}</strong></div><div>{% trans "Booking deadline" %}<br><strong>{{ current_event.booking_end|date:"j F Y H:i" }}</strong></div><div>{% trans "Privileged booking deadline" %}<br><strong>{{ current_event.privileged_booking_end|date:"j F Y H:i" }}</strong></div>'>
+        <div class="h2 mb-1">
+          <div class="badge text-bg-secondary booking-status status-{{ current_event.booking_status.value }}">
+            {{ current_event.booking_status.label }}<br/>
+            {% has_perm 'booking.book_on_event' user current_event as can_book_on_event %}
+            {% if can_book_on_event %}
+              <small class="fw-light">{% trans "You may edit" %}</small>
+            {% else %}
+              <small class="fw-light">{% trans "You cannot edit" %}</small>
+            {% endif %}
+          </div>
+        </div>
+        {# A relative time is of no use on paper #}
+        <div class="booking-deadline small text-muted d-print-none">
+          {% if current_event.booking_status == "NS" %}
+            {% blocktranslate with time=current_event.booking_start|naturaltime %}opens {{ time }}{% endblocktranslate %}
+          {% elif current_event.booking_status == "OP" %}
+            {% blocktranslate with time=current_event.booking_end|timeuntil %}{{ time }} left{% endblocktranslate %}
+          {% elif current_event.booking_status == "PR" %}
+            {% blocktranslate with time=current_event.privileged_booking_end|timeuntil %}Privileged: {{ time }} left{% endblocktranslate %}
           {% endif %}
         </div>
       </div>
-
-    </div>
-    <div class="col-md-9">
-      <table class="table table-sm small text-muted w-auto">
-        <tr>
-          <td><i class="fa-regular fa-calendar-days fa-fw"></i> {% trans "Event period" %}</td>
-          <td><span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans "Event period" %}">
-            {{ current_event.event_start }} - {{ current_event.event_end }}
-          </span>
-          </td>
-        </tr>
-        <tr>
-          <td><i class="fa-solid fa-unlock fa-fw"></i> {% trans "Start booking period" %}</td>
-          <td><span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ current_event.booking_start }}">
-            {{ current_event.booking_start|naturaltime }}
-          </span>
-          </td>
-        </tr>
-        <tr>
-          <td><i class="fa-solid fa-lock fa-fw"></i> {% trans "Booking deadline" %}</td>
-          <td><span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ current_event.booking_end }}">
-            {{ current_event.booking_end|naturaltime }}
-          </span></td>
-        </tr>
-        <tr class="border-bottom">
-          <td><i class="fa-solid fa-user-lock fa-fw"></i> {% trans "Privileged booking deadline" %}</td>
-          <td><span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ current_event.privileged_booking_end }}">
-            {{ current_event.privileged_booking_end|naturaltime }}
-          </span></td>
-        </tr>
-      </table>
     </div>
   </div>
 
