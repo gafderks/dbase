@@ -47,3 +47,12 @@ body.editable .booking-status {
     margin-top: .5rem;
   }
 }
+
+// On small screens the deadline wraps within the width of the status, which leaves more
+// space for the name of the event next to it
+@media (max-width: 575.98px) {
+  .booking-deadline {
+    width: 0;
+    min-width: 100%;
+  }
+}

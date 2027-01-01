@@ -34,7 +34,7 @@
   {% include "booking/partials/delete-booking-modal.html" %}
 
   <div class="row">
-    <div class="col-md-8">
+    <div class="col">
       <h1 class="mb-1">{{ current_event.name }}</h1>
       {# Leaves out the month and year of the first day if they are the same as of the last day #}
       <p class="event-period fs-5 text-muted mb-2">
@@ -44,7 +44,7 @@
         {% endwith %}
       </p>
     </div>
-    <div class="col-md-4 text-center text-md-end mt-2 mt-md-0 mb-4">
+    <div class="col-auto ms-auto text-end mb-4">
       {# Focusable such that the dates are also available on a touch screen and with the keyboard #}
       <div class="d-inline-block text-center" tabindex="0"
            data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true" data-bs-custom-class="booking-dates"
