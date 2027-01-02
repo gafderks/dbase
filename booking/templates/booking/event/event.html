@@ -83,7 +83,16 @@
       <div class="btn-toolbar d-inline-block" role="toolbar" aria-label="Toolbar with button groups">
         <div class="btn-group me-2 d-print-none" role="group" aria-label="{% trans "Export options" %}">
           <a href="javascript:window.print()" data-bs-toggle="tooltip" data-bs-placement="top" class="btn btn-outline-secondary" title="{% trans "Print" %}"><i class="fa-solid fa-print"></i></a>
-          <a href="{% if current_group %}{% url 'booking:api:excel_event' current_event.slug current_group.slug %}{% else %}{% url 'booking:api:excel_event' current_event.slug 'all' %}{% endif %}" data-bs-toggle="tooltip" data-bs-placement="top" class="btn btn-outline-secondary" title="{% trans "Export to Excel" %}"><i class="fa-solid fa-file-excel"></i></a>
+          {% firstof current_group.slug 'all' as export_group_slug %}
+          <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" id="excelExportButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{% trans "Export to Excel" %}">
+              <span class="py-2 my-n2" data-bs-toggle="tooltip" data-bs-placement="top" title="{% trans "Export to Excel" %}"><i class="fa-solid fa-file-excel"></i></span>
+            </button>
+            <div class="dropdown-menu" aria-labelledby="excelExportButton" style="z-index: 3000;">
+              <a class="dropdown-item" href="{% url 'booking:api:excel_event_print' current_event.slug export_group_slug %}{% if filter.is_active %}?{{ request.GET.urlencode }}{% endif %}">{% trans "Print list (A4)" %}</a>
+              <a class="dropdown-item" href="{% url 'booking:api:excel_event' current_event.slug export_group_slug %}{% if filter.is_active %}?{{ request.GET.urlencode }}{% endif %}">{% trans "Table with all columns" %}</a>
+            </div>
+          </div>
         </div>
         <div class="btn-group me-2" role="group" aria-label="{% trans "Display options" %}">
           {% block display_options %}

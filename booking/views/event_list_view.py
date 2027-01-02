@@ -9,6 +9,14 @@ from booking.views import EventView
 class EventListView(EventView):
     template_name = "booking/event/list-view.html"
 
+    def get_bookings(self, booking_filter):
+        """
+        Returns the bookings to show.
+        :param BookingFilter booking_filter: filter from the UI
+        :return QuerySet[Booking]: bookings
+        """
+        return booking_filter.qs
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
@@ -33,7 +41,7 @@ class EventListView(EventView):
 
         # Load all bookings at once, a query for every part of day is slow
         bookings_per_part_of_day = defaultdict(list)
-        for booking in bookings.qs:
+        for booking in self.get_bookings(bookings):
             game = booking.game
             bookings_per_part_of_day[game.day, game.part_of_day].append(booking)
 

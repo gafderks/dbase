@@ -54,6 +54,10 @@ msgstr ""
 msgid "Material bookings"
 msgstr "Materiaalaanvragen"
 
+#: .\booking\api\event.py
+msgid "Material list"
+msgstr "Materiaallijst"
+
 #: .\booking\api\event.py:28
 msgid "All groups"
 msgstr "Alle groepen"
@@ -801,6 +805,14 @@ msgstr "Printen"
 #: .\booking\templates\booking\event\event.html:96
 msgid "Export to Excel"
 msgstr "Exporteren naar Excel"
+
+#: .\booking\templates\booking\event\event.html
+msgid "Table with all columns"
+msgstr "Tabel met alle kolommen"
+
+#: .\booking\templates\booking\event\event.html
+msgid "Print list (A4)"
+msgstr "Printlijst (A4)"
 
 #: .\booking\templates\booking\event\event.html:98
 msgid "Display options"

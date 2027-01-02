@@ -135,6 +135,26 @@ class BookingFilter(FilterSet):
             if self.form.cleaned_data and self.form.cleaned_data[f] not in ("", None)
         ]
 
+    @property
+    def active_filter_labels(self):
+        """
+        Returns the labels of the selected options of the active filters.
+        :return list[str]:
+        """
+        labels = []
+        for name in self.active_filters:
+            value = self.form.cleaned_data[name]
+            if isinstance(value, Category):
+                labels.append(str(value))
+                continue
+            # The type of the value may differ from the type in the choices
+            choices = {
+                str(choice).lower(): label
+                for choice, label in self.form.fields[name].choices
+            }
+            labels.append(str(choices[str(value).lower()]))
+        return labels
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         helper = FormHelper()
