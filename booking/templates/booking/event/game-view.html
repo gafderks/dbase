@@ -40,7 +40,7 @@
 {% block display_options %}
   {{ block.super }}
   <a href="{% url 'booking:event_list_group' current_event.slug current_group.slug %}" data-bs-toggle="tooltip" data-bs-placement="top" class="btn btn-outline-secondary button-listview" title="{% trans "Open list view" %}">
-    <i class="fa-solid fa-clipboard-list"></i>
+    <i class="fa-solid fa-clipboard-list fa-width-auto"></i>
     <span class="ps-1 d-none d-md-inline">{% trans "List view" %}</span>
   </a>
 {% endblock %}
