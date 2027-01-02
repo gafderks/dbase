@@ -28,7 +28,8 @@ def book_on_event(user, event):
     """
     if event is None:
         return False
-    if event.is_locked and not user.has_perm("booking.book_on_locked_events"):
+    is_closed = event.is_locked or event.is_not_started
+    if is_closed and not user.has_perm("booking.book_on_locked_events"):
         return False
     if event.is_privileged and not user.has_perm("booking.book_on_privileged_events"):
         return False

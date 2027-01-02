@@ -228,6 +228,38 @@ class EditableEventTest(TestCase):
         self.assertFalse(UserFactory().has_perm("booking.book_on_event"))
         self.assertFalse(UserFactory().has_perm("booking.book_on_event", None))
 
+    def create_event_that_is_not_started(self):
+        return EventFactory(
+            booking_start=now() + timedelta(days=1),
+            booking_end=now() + timedelta(days=2),
+            privileged_booking_end=now() + timedelta(days=3),
+        )
+
+    def test_event_that_is_not_started(self):
+        self.check(self.create_event_that_is_not_started(), "book_on_locked_events")
+
+    def test_cannot_book_before_start(self):
+        event = self.create_event_that_is_not_started()
+        role = RoleFactory.create(permissions=["book_on_locked_events"])
+        for roles, status_code, name in [([], 403, "Old"), ([role], 200, "New")]:
+            with self.subTest(roles=roles):
+                user = UserFactory(groups=roles)
+                game = GameFactory(creator=user, event=event, name="Old")
+                self.client.force_login(user)
+                response = self.client.post(
+                    reverse("booking:api:edit_game", args=[game.pk]),
+                    {
+                        "name": "New",
+                        "day": game.day,
+                        "group": game.group.pk,
+                        "event": event.pk,
+                        "part_of_day": game.part_of_day,
+                    },
+                )
+                self.assertEqual(response.status_code, status_code)
+                game.refresh_from_db()
+                self.assertEqual(game.name, name)
+
 
 class ExcelExportTest(TestCase):
     def export(self, **kwargs):
