@@ -2,7 +2,7 @@
 
 .material-card {
   .list-group-item span {
-    color: #6c757d;
+    color: var(--bs-secondary-color);
     display: block;
     font-size: 0.875rem;
   }

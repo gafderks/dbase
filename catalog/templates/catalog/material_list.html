@@ -10,7 +10,7 @@
 
 {% block content %}
   <h1 class="h2">{% trans "Material catalog" %}</h1>
-  <p class="text-muted">
+  <p class="text-body-secondary">
     {% blocktranslate trimmed count obj_count=paginator.count  %}
     One material
     {% plural %}
@@ -46,7 +46,7 @@
           </h5>
           {% if material.description %}
             {% autoescape off %}
-            <p class="card-text small text-muted">{{ material.safe_description|striptags|truncatewords:20 }}</p>
+            <p class="card-text small text-body-secondary">{{ material.safe_description|striptags|truncatewords:20 }}</p>
             {% endautoescape %}
           {% endif %}
         </div>

@@ -4,11 +4,12 @@
 {% load rules %}
 {% block navigation %}
   {% with url_app=request.resolver_match.namespaces.0 %}
-  <nav class="navbar navbar-expand-sm navbar-light bg-light mb-4">
+  <nav class="navbar navbar-expand-sm bg-body-tertiary mb-4">
     <div class="container">
       <a class="navbar-brand" href="{% url 'index' %}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% translate "Open homepage" %}">
         {% block navbar_brand %}
-          <img src="{% static "djr_theme/img/logo_66x60.png" %}" width="33" height="30" class="d-inline-block align-top" alt="{% translate "Open homepage" %}">
+          <img src="{% static "djr_theme/img/logo.svg" %}" width="58" height="48" class="logo-light navbar-logo align-middle me-1" alt="{% translate "Open homepage" %}">
+          <img src="{% static "djr_theme/img/logo-dark.svg" %}" width="58" height="48" class="logo-dark navbar-logo align-middle me-1" alt="{% translate "Open homepage" %}">
           {% translate "DBase" %}
         {% endblock %}
       </a>
@@ -27,7 +28,7 @@
                 {% if current_event.is_privileged or current_event.is_locked %}
                   {% has_perm 'booking.book_on_event' user current_event as can_book_on_event %}
                   {% if can_book_on_event %}
-                    <i class="fa-solid fa-lock ms-2 text-muted"></i>
+                    <i class="fa-solid fa-lock ms-2 text-body-secondary"></i>
                   {% else %}
                     <i class="fa-solid fa-lock ms-2 text-danger"></i>
                   {% endif %}
@@ -42,7 +43,7 @@
                 {% if event.is_privileged or event.is_locked %}
                   {% has_perm 'booking.book_on_event' user event as can_book_on_event %}
                   {% if can_book_on_event %}
-                    <i class="fa-solid fa-lock ms-2 text-muted"></i>
+                    <i class="fa-solid fa-lock ms-2 text-body-secondary"></i>
                   {% else %}
                     <i class="fa-solid fa-lock ms-2 text-danger"></i>
                   {% endif %}
@@ -101,6 +102,28 @@
                 </a>
               </li>
             {% endif %}
+          <li class="nav-item dropdown" data-bs-toggle="tooltip" data-bs-placement="left" title="{% translate "Color mode" %}">
+            <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" id="colorModeDropdown" role="button" aria-haspopup="true" aria-expanded="false">
+              <span data-color-mode-icon="light" class="d-none"><i class="fa-solid fa-sun fa-fw"></i></span>
+              <span data-color-mode-icon="dark" class="d-none"><i class="fa-solid fa-moon fa-fw"></i></span>
+              <span data-color-mode-icon="auto"><i class="fa-solid fa-circle-half-stroke fa-fw"></i></span>
+              <span class="d-inline d-sm-none">{% translate "Color mode" %}</span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="colorModeDropdown">
+              <button type="button" class="dropdown-item" data-color-mode="light" aria-pressed="false">
+                <i class="fa-solid fa-sun fa-fw"></i>
+                {% translate "Light" %}
+              </button>
+              <button type="button" class="dropdown-item" data-color-mode="dark" aria-pressed="false">
+                <i class="fa-solid fa-moon fa-fw"></i>
+                {% translate "Dark" %}
+              </button>
+              <button type="button" class="dropdown-item" data-color-mode="auto" aria-pressed="false">
+                <i class="fa-solid fa-circle-half-stroke fa-fw"></i>
+                {% translate "Auto" %}
+              </button>
+            </div>
+          </li>
           <li class="nav-item dropdown d-none d-sm-block d-lg-none" data-bs-toggle="tooltip" data-bs-placement="left" title="{% translate "Search" %}">
             <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
               <i class="fa-solid fa-magnifying-glass fa-fw"></i>

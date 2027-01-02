@@ -36,6 +36,25 @@ body.editable .booking-status {
   color: #6c757d !important;
 }
 
+// The regular colors are too dark to read on a dark background
+[data-bs-theme=dark] body.editable .booking-status {
+  color: var(--bs-secondary-color) !important;
+
+  &.status-LO {
+    color: var(--bs-danger-text-emphasis) !important;
+    border-color: var(--bs-danger-text-emphasis);
+  }
+
+  &.status-PR {
+    color: #ffc107 !important;
+  }
+
+  &.status-OP {
+    color: var(--bs-success-text-emphasis) !important;
+    border-color: var(--bs-success-text-emphasis);
+  }
+}
+
 .booking-status small {
   font-size: .7em;
 }

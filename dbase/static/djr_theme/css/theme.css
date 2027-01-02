@@ -1,16 +1,46 @@
 body.base {
-  background-image: url("/static/djr_theme/img/clouds.png");
+  background-image: url("/static/djr_theme/img/clouds.svg");
   background-repeat: repeat-x;
   background-position: left top;
   background-size: cover;
 }
 
+[data-bs-theme=dark] body.base {
+  background-image: url("/static/djr_theme/img/clouds-dark.svg");
+}
+
 @media (min-width: 992px) {
   footer {
-    background-image: url("/static/djr_theme/img/footer.png");
+    isolation: isolate;
+    padding-top: 200px;
+    position: relative;
+  }
+
+  /* Separate from the footer, such that the filter does not apply to the links */
+  footer::before {
+    background-image: url("/static/djr_theme/img/footer.svg");
     background-size: 300px;
     background-repeat: no-repeat;
     background-position: bottom center;
-    padding-top: 200px;
+    content: "";
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+  }
+
+  /* The image may continue behind the login form, which leaves more space to center it */
+  .login footer {
+    padding-top: 1rem;
+  }
+
+  .login footer::before {
+    height: 230px;
+    top: auto;
+  }
+
+  /* The black lines of the image need a light outline on a dark background */
+  [data-bs-theme=dark] footer::before {
+    filter: drop-shadow(1px 0 0 #ced4da) drop-shadow(-1px 0 0 #ced4da)
+      drop-shadow(0 1px 0 #ced4da) drop-shadow(0 -1px 0 #ced4da);
   }
 }

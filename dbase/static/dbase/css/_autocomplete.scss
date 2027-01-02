@@ -1,10 +1,10 @@
-$color_1: #373a3c;
-$color_2: #2b2d2f;
+$color_1: var(--bs-body-color);
+$color_2: var(--bs-emphasis-color);
 $color_3: #fff;
-$color_6: #6c757d;
+$color_6: var(--bs-secondary-color);
 $color_7: #ffc107;
-$bg_dropdown: #fff;
-$background_color_2: #f5f5f5;
+$bg_dropdown: var(--bs-body-bg);
+$background_color_2: var(--bs-tertiary-bg);
 $bg_active_item: #0275d8;
 $background_color_5: #212529;
 
@@ -25,7 +25,7 @@ $background_color_5: #212529;
 	text-align: left;
 	background-color: $bg_dropdown;
 	background-clip: padding-box;
-	border: 1px solid rgba(0, 0, 0, 0.15);
+	border: 1px solid var(--bs-border-color-translucent);
 	border-radius: 0.25rem;
 	min-width: 100%;
 }
@@ -46,7 +46,7 @@ $background_color_5: #212529;
 	}
 }
 .autocomplete-option + .autocomplete-option, .autocomplete-group + .autocomplete-group {
-	border-top: 1px #eee solid;
+	border-top: 1px var(--bs-border-color) solid;
 }
 .autocomplete-highlight {
 	text-decoration: underline;
@@ -116,7 +116,7 @@ $background_color_5: #212529;
 	list-style: none;
 	background-color: $bg_dropdown;
 	background-clip: padding-box;
-	border: 1px solid rgba(0, 0, 0, 0.15);
+	border: 1px solid var(--bs-border-color-translucent);
 	border-radius: 0.25rem;
 }
 .dropdown-menu-end {

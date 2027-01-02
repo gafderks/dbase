@@ -38,7 +38,7 @@
     <div class="col">
       <h1 class="mb-1">{{ current_event.name }}</h1>
       {# Leaves out the month and year of the first day if they are the same as of the last day #}
-      <p class="event-period fs-5 text-muted mb-2">
+      <p class="event-period fs-5 text-body-secondary mb-2">
         {% with first=current_event.event_start last=current_event.event_end %}
           {% if first != last %}{{ first|date:"j" }}{% if first.year != last.year %} {{ first|date:"F Y" }}{% elif first.month != last.month %} {{ first|date:"F" }}{% endif %} –{% endif %}
           {{ last|date:"j F Y" }}
@@ -62,7 +62,7 @@
           </div>
         </div>
         {# A relative time is of no use on paper #}
-        <div class="booking-deadline small text-muted d-print-none">
+        <div class="booking-deadline small text-body-secondary d-print-none">
           {% if current_event.booking_status == "NS" %}
             {% blocktranslate with time=current_event.booking_start|naturaltime|join_with_and %}opens {{ time }}{% endblocktranslate %}
           {% elif current_event.booking_status == "OP" %}
@@ -121,7 +121,7 @@
             </li>
           {% endfor %}
       </ul>
-      <a href="#" class="btn btn-light align-self-start ms-3" title="{% trans "Scroll to top" %}" data-bs-toggle="tooltip"><i class="fa-solid fa-caret-up"></i></a>
+      <a href="#" class="btn btn-adaptive align-self-start ms-3" title="{% trans "Scroll to top" %}" data-bs-toggle="tooltip"><i class="fa-solid fa-caret-up"></i></a>
     </nav>
     <div class="card-body">
       {% block event_days %}

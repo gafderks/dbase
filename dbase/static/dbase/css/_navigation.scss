@@ -1,9 +1,15 @@
+// Larger than the text without making the navigation higher
+.navbar-logo {
+    margin-bottom: -.75rem;
+    margin-top: -.75rem;
+}
+
 nav.navbar li > a svg ~ span {
     margin-left: 0.2em;
 }
 
 nav.navbar .nav-link.active {
-    background: #ddd;
+    background: var(--bs-secondary-bg);
 }
 
 .input-group .autocomplete > input {

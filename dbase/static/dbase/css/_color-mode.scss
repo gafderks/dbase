@@ -1,0 +1,56 @@
+// Additions to the color modes of Bootstrap: https://getbootstrap.com/docs/5.3/customize/color-modes/
+
+// Like .btn-light, but follows the color mode
+.btn-adaptive {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-bg: var(--bs-tertiary-bg);
+  --bs-btn-border-color: var(--bs-tertiary-bg);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-hover-bg: var(--bs-secondary-bg);
+  --bs-btn-hover-border-color: var(--bs-border-color);
+  --bs-btn-active-color: var(--bs-body-color);
+  --bs-btn-active-bg: var(--bs-secondary-bg);
+  --bs-btn-active-border-color: var(--bs-border-color);
+}
+
+[data-bs-theme=dark] {
+  // Firefox shows a white scrollbar in elements with a transparent background otherwise
+  scrollbar-color: var(--bs-border-color) var(--bs-body-bg);
+
+  // Bootstrap uses the same colors for these in both modes, which are hard to read in the dark
+  .btn-outline-secondary {
+    --bs-btn-color: #adb5bd;
+    --bs-btn-border-color: #6c757d;
+    --bs-btn-disabled-color: #adb5bd;
+  }
+
+  .btn-outline-primary {
+    --bs-btn-color: #6ea8fe;
+    --bs-btn-border-color: #6ea8fe;
+  }
+
+  .btn-outline-danger {
+    --bs-btn-color: #ea868f;
+    --bs-btn-border-color: #ea868f;
+  }
+
+  .link-primary {
+    color: RGBA(var(--bs-link-color-rgb), var(--bs-link-opacity, 1)) !important;
+    text-decoration-color: RGBA(var(--bs-link-color-rgb), var(--bs-link-underline-opacity, 1)) !important;
+  }
+
+  .link-secondary {
+    color: RGBA(173, 181, 189, var(--bs-link-opacity, 1)) !important;
+    text-decoration-color: RGBA(173, 181, 189, var(--bs-link-underline-opacity, 1)) !important;
+  }
+}
+
+// The name around the logo is black in light mode and yellow in dark mode
+.logo-dark,
+[data-bs-theme=dark] .logo-light {
+  display: none;
+}
+
+[data-bs-theme=dark] .logo-dark {
+  display: inline;
+}

@@ -2,7 +2,7 @@
 {% load i18n %}
 {% load rules %}
 {% has_perm 'booking.add_group_game' user current_group as can_add_game %}
-<nav class="col-lg-3 d-none d-lg-block navbar navbar-light bg-light px-3 day-nav">
+<nav class="col-lg-3 d-none d-lg-block navbar bg-body-tertiary px-3 day-nav">
   <div class="sticky-top" style="top: 5rem; z-index: 1019;">
     <a class="navbar-brand d-inline-block" href="#day{{ day.isoformat }}">{{ day|date:"l"|capfirst }}</a>
     <nav class="nav nav-pills flex-column">
