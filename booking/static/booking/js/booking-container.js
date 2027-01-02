@@ -7,14 +7,25 @@ import Booking from './booking.js';
  */
 export default class BookingContainer {
 
-  constructor(elem) {
-    this._setElem(elem);
+  /**
+   * @param {HTMLElement} elem
+   * @param {Booking[]} openBookings bookings that replace the same booking in the element
+   */
+  constructor(elem, openBookings) {
+    this._setElem(elem, openBookings);
   }
 
-  _setElem(elem) {
+  _setElem(elem, openBookings = []) {
     this._elem = elem;
-    this._bookings = [...elem.querySelectorAll('.booking')]
-      .map(booking => new Booking(booking, this));
+    this._bookings = [...elem.querySelectorAll('.booking')].map(bookingElem => {
+      const openBooking = openBookings.find(({ id }) => id === bookingElem.dataset.id);
+      if (!openBooking) {
+        return new Booking(bookingElem, this);
+      }
+      bookingElem.replaceWith(openBooking.elem);
+      openBooking.container = this;
+      return openBooking;
+    });
     this._checkAllCheckbox = elem.querySelector('.check-all input');
     this._updateHeader();
     this.onBookingCheckboxChanged();
@@ -61,7 +72,7 @@ export default class BookingContainer {
   }
 
   // eslint-disable-next-line no-unused-vars
-  onBookingChanged(booking) {
+  onBookingChanged(booking, isOtherMaterial) {
     // Expected by Booking items
     // noop
   }

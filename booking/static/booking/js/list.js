@@ -13,20 +13,31 @@ function createText(className, text, title) {
 
 export default class List extends BookingContainer {
 
-  constructor(elem) {
-    super(elem);
+  constructor(elem, partOfDay, openBookings) {
+    super(elem, openBookings);
+    this._partOfDay = partOfDay;
     this._groupOverlappingBookings();
     this._attachEvents();
   }
 
-  // eslint-disable-next-line no-unused-vars
-  onBookingChanged(booking) {
+  onBookingChanged(booking, isOtherMaterial) {
     this._regroupBookings();
+    if (isOtherMaterial) {
+      // The booking may belong to another list now
+      this._partOfDay.refreshLists(booking.id);
+    }
   }
 
-  addBooking(booking) {
-    super.addBooking(booking);
-    this._regroupBookings();
+  hasBooking(id) {
+    return this._bookings.some(booking => booking.id === id);
+  }
+
+  /**
+   * Returns the bookings that the user is editing, for use in another list.
+   */
+  takeOpenBookings() {
+    this._ungroupBookings();
+    return this._bookings.filter(booking => booking.isFormOpen);
   }
 
   removeBooking(booking) {
@@ -70,11 +81,24 @@ export default class List extends BookingContainer {
 
   _groupOverlappingBookings() {
     for (const duplicates of this._findOverlappingBookings()) {
-      duplicates[0].elem.before(this._createHandler(duplicates));
+      const handler = this._createHandler(duplicates);
+      duplicates[0].elem.before(handler);
       for (const { elem } of duplicates) {
         elem.classList.add('booking-duplicate', 'd-none');
         elem.classList.remove('d-flex');
       }
+      // Do not hide a form that the user is editing
+      if (duplicates.some(booking => booking.isFormOpen)) {
+        this._toggleGroup(handler, duplicates);
+      }
+    }
+  }
+
+  _toggleGroup(handler, duplicates) {
+    handler.classList.toggle('open');
+    for (const { elem } of duplicates) {
+      elem.classList.toggle('d-flex');
+      elem.classList.toggle('d-none');
     }
   }
 
@@ -127,13 +151,7 @@ export default class List extends BookingContainer {
         createText('small text-body-secondary', gamesText, gamesText)
       )
     );
-    handler.addEventListener('click', () => {
-      handler.classList.toggle('open');
-      for (const { elem } of duplicates) {
-        elem.classList.toggle('d-flex');
-        elem.classList.toggle('d-none');
-      }
-    });
+    handler.addEventListener('click', () => this._toggleGroup(handler, duplicates));
     initTooltips(handler);
     return handler;
   }

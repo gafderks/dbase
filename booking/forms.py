@@ -1,8 +1,11 @@
+from itertools import groupby
+
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit, Layout, Field, Div, Reset
 from django import forms
 from django.contrib.admin.widgets import FilteredSelectMultiple
 from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext as __
 from django.utils.translation import gettext_lazy as _
 from booking.models.material import format_stock_value
@@ -401,6 +404,58 @@ class BookingForm(forms.ModelForm):
             )
 
         return cleaned_data
+
+
+class ListBookingForm(BookingForm):
+    """
+    Form for adding a booking in the list view, where the game still has to be chosen.
+    """
+
+    class Meta(BookingForm.Meta):
+        widgets = {**BookingForm.Meta.widgets, "game": forms.Select()}
+
+    def __init__(self, *args, games, show_groups, action, new_game_url=None, **kwargs):
+        """
+        :param list[Game] games: games to choose from, sorted by group
+        :param bool show_groups: whether to show the groups of the games
+        :param str action: URL that handles the form
+        :param str new_game_url: URL for adding a game that is not in the list
+        """
+        super().__init__(*args, **kwargs)
+        self.helper.form_action = action
+
+        field = self.fields["game"]
+        field.queryset = Game.objects.filter(pk__in=[game.pk for game in games])
+        field.label = _("Game")
+        if len(games) == 1:
+            field.initial = games[0].pk
+            self.initial["game"] = games[0].pk
+        choices = [(game.pk, str(game)) for game in games]
+        if show_groups:
+            choices = [
+                (group.name, [(game.pk, str(game)) for game in group_games])
+                for group, group_games in groupby(games, key=lambda game: game.group)
+            ]
+        field.choices = [("", "---------"), *choices]
+        if new_game_url:
+            field.help_text = format_html(
+                '{} <a href="{}">{}</a>',
+                _("Game not in the list?"),
+                new_game_url,
+                _("Add it in the game view"),
+            )
+
+        row = self.helper.layout[0]
+        row.fields.remove("game")
+        row.fields.insert(
+            0,
+            Field(
+                "game",
+                template="crispy/floating-labels.html",
+                wrapper_class="col-12 px-1",
+                title=_("Game"),
+            ),
+        )
 
 
 class RateClassForm(forms.ModelForm):

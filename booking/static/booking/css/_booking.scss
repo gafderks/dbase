@@ -275,6 +275,11 @@ body:not(.editable) {
 }
 
 @media print {
+    // Without lists there is only the form for adding bookings, which is not printed
+    .part-of-day:not(:has(> .card)) {
+        display: none;
+    }
+
     // The navigation next to the day is not printed
     .day > .col-lg-9 {
         width: 100%;

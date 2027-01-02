@@ -1,6 +1,10 @@
-import { hideTooltips } from 'dbase/dom';
+import { hideTooltips, parseElement } from 'dbase/dom';
+import { request } from 'dbase/request';
+import BookingAdder from './booking-adder.js';
 import Game from './game.js';
 import List from './list.js';
+
+/* global gettext */
 
 export default class PartOfDay {
 
@@ -9,9 +13,11 @@ export default class PartOfDay {
     this._day = day;
     this._partOfDayCode = elem.dataset.partOfDay;
 
-    for (const list of elem.querySelectorAll('.list')) {
-      new List(list);
-    }
+    this._lists = [...elem.querySelectorAll('.list')].map(list => new List(list, this));
+    this._numRefreshes = 0;
+    // The button is only there if the user may add bookings
+    const adder = elem.querySelector('.add-booking');
+    this._adder = adder && new BookingAdder(adder, this);
     this._games = [...elem.querySelectorAll('.game')].map(game => new Game(game, this));
     this.sortGames(); // Sets the correct moving buttons
   }
@@ -22,6 +28,44 @@ export default class PartOfDay {
 
   get day() {
     return this._day;
+  }
+
+  /**
+   * Loads the lists again, such that a booking that was saved appears in the right list.
+   */
+  async refreshLists(bookingId) {
+    const refresh = ++this._numRefreshes;
+    let data;
+    try {
+      const response = await request(this._elem.dataset.listsUrl);
+      data = await response.json();
+    } catch (error) {
+      console.error('The lists could not be loaded', error);
+      window.alert(
+        gettext('The booking was saved, but the lists could not be updated. Reload the page.')
+      );
+      return;
+    }
+    if (refresh !== this._numRefreshes) {
+      return; // There is a newer request
+    }
+
+    // Keep the forms that the user is still editing
+    const openBookings = this._lists.flatMap(list => list.takeOpenBookings());
+    for (const { elem } of this._lists) {
+      hideTooltips(elem);
+      elem.remove();
+    }
+    const newElems = [...parseElement(`<div>${data.lists_html}</div>`).children];
+    this._elem.querySelector('h5').after(...newElems);
+    this._lists = newElems.map(elem => new List(elem, this, openBookings));
+    this._day.updateNavigation(data.nav_html);
+
+    if (this._adder) {
+      const isShown = this._lists.some(list => list.hasBooking(bookingId));
+      this._adder.message = isShown
+        ? '' : gettext('The booking was saved, but the current filter hides it.');
+    }
   }
 
   addGame(game) {
