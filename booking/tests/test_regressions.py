@@ -224,6 +224,10 @@ class EditableEventTest(TestCase):
         )
         self.check(event, "book_on_privileged_events")
 
+    def test_no_event(self):
+        self.assertFalse(UserFactory().has_perm("booking.book_on_event"))
+        self.assertFalse(UserFactory().has_perm("booking.book_on_event", None))
+
 
 class ExcelExportTest(TestCase):
     def export(self, **kwargs):

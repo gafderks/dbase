@@ -27,7 +27,7 @@ def book_on_event(user, event):
     :return: bool
     """
     if event is None:
-        return user.has_perm("booking.book_on_event")
+        return False
     if event.is_locked and not user.has_perm("booking.book_on_locked_events"):
         return False
     if event.is_privileged and not user.has_perm("booking.book_on_privileged_events"):
