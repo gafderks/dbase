@@ -5,6 +5,7 @@ from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from booking.management import demo_data
 from booking.models import Booking, Event, ListViewFilter, Location, Material
 
 
@@ -64,6 +65,31 @@ class CreateDemoDataTest(TestCase):
                 game__event=event, requester__email="lotte@example.com"
             ).exists()
         )
+
+    def test_some_food_needs_gm(self):
+        food = Material.objects.filter(categories__name__in=["Food", "Dranken"])
+        self.assertCountEqual(
+            food.filter(gm=True).values_list("name", flat=True), demo_data.GM_FOOD
+        )
+        self.assertTrue(Booking.objects.filter(material__in=food, material__gm=False))
+
+    def test_opened_event_has_gm_food_list(self):
+        self.client.login(username="materiaal@example.com", password="demo")
+        event = next(
+            e
+            for e in Event.objects.all()
+            if e.booking_status == Event.BookingStatus.OPENED
+        )
+        response = self.client.get(
+            reverse("booking:event_list_group", args=[event.slug, "all"])
+        )
+        names = {
+            str(list_view_filter.name)
+            for part_of_days in response.context["list_views"].values()
+            for lists in part_of_days.values()
+            for list_view_filter, _ in lists
+        }
+        self.assertIn("GM Food", names)
 
     def test_bookings_are_varied(self):
         self.assertTrue(Booking.objects.filter(material=None).exists())

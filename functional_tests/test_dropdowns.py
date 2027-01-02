@@ -69,6 +69,15 @@ class DropdownTest(FunctionalTest):
                 self.open_page(reverse(view, args=[self.event.slug, group]))
                 self.check_dropdown("#dropdownMenuButton")
 
+    def test_excel_export(self):
+        self.create_pre_authenticated_session(self.user)
+        for view in ["booking:event_games_group", "booking:event_list_group"]:
+            with self.subTest(view=view):
+                self.open_page(
+                    reverse(view, args=[self.event.slug, self.user.group.slug])
+                )
+                self.check_dropdown("#excelExportButton")
+
     def test_category_picker(self):
         CategoryFactory(parent=CategoryFactory())
         self.create_pre_authenticated_session(self.user)

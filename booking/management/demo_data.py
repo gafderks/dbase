@@ -35,6 +35,13 @@ SUBCATEGORIES = {
     "Hout": ("Verbruiksmateriaal", ("hout ",)),
 }
 
+# Food that GM takes care of, which puts it in the list "GM Food". Other food stays in
+# the common list.
+GM_FOOD = [
+    *("appels", "Ei", "melk ltr", "ranja", "marshmellows", "Krat fris", "Drank"),
+    *("Ijsjes", "Schepijs", "ijskar"),
+]
+
 # Name: (description, rate in euros)
 RATE_CLASSES = {
     "Klein materiaal": ("Per stuk, per weekend", "2.50"),

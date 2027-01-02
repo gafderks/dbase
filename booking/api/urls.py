@@ -27,4 +27,9 @@ urlpatterns = [
         event.EventExcelView.as_view(),
         name="excel_event",
     ),
+    path(
+        "event/<slug:event_slug>/<slug:group_slug>/xlsx/print",
+        event.EventExcelPrintView.as_view(),
+        name="excel_event_print",
+    ),
 ]

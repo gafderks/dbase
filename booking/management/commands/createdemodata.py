@@ -134,6 +134,8 @@ class Command(BaseCommand):
         for material in Material.objects.prefetch_related("categories"):
             if material.description == material.name:
                 material.description = ""
+            if material.name in demo_data.GM_FOOD:
+                material.gm = True
             defaults = demo_data.CATEGORY_DEFAULTS.get(
                 material.categories.all()[0].name
             )
