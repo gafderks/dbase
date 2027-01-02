@@ -1,4 +1,9 @@
-<img src="https://github.com/gafderks/dbase/raw/master/dbase/static/djr_theme/img/logo_121x110.png" alt="drawing" width="121px" style="display: block; margin-left: auto; margin-right: auto"/>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dbase/static/djr_theme/img/logo-dark.svg">
+    <img src="dbase/static/djr_theme/img/logo.svg" alt="Logo of Stichting Dongense Jeugdraad" width="220">
+  </picture>
+</p>
 
 DBASE
 =====

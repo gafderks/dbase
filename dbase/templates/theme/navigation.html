@@ -8,7 +8,8 @@
     <div class="container">
       <a class="navbar-brand" href="{% url 'index' %}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% translate "Open homepage" %}">
         {% block navbar_brand %}
-          <img src="{% static "djr_theme/img/logo_66x60.png" %}" width="33" height="30" class="d-inline-block align-top" alt="{% translate "Open homepage" %}">
+          <img src="{% static "djr_theme/img/logo.svg" %}" width="58" height="48" class="logo-light navbar-logo align-middle me-1" alt="{% translate "Open homepage" %}">
+          <img src="{% static "djr_theme/img/logo-dark.svg" %}" width="58" height="48" class="logo-dark navbar-logo align-middle me-1" alt="{% translate "Open homepage" %}">
           {% translate "DBase" %}
         {% endblock %}
       </a>

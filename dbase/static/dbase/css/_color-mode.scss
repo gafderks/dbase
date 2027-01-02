@@ -44,3 +44,13 @@
     text-decoration-color: RGBA(173, 181, 189, var(--bs-link-underline-opacity, 1)) !important;
   }
 }
+
+// The name around the logo is black in light mode and yellow in dark mode
+.logo-dark,
+[data-bs-theme=dark] .logo-light {
+  display: none;
+}
+
+[data-bs-theme=dark] .logo-dark {
+  display: inline;
+}
