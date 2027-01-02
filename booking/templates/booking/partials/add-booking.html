@@ -1,0 +1,12 @@
+{% load i18n %}
+{% load dictionary %}
+{# Adds bookings to a part of day in the list view, here the user has to choose the game #}
+{% if code in bookable_parts_of_day|get_item:day %}
+  <div class="add-booking mb-3 d-print-none" data-form-url="{% url 'booking:api:new_list_booking' current_event.slug group_slug day.isoformat code %}">
+    <button type="button" class="btn btn-sm btn-outline-secondary" aria-expanded="false" aria-controls="add-booking-{{ day.isoformat }}{{ code }}">
+      <i class="fa-solid fa-plus fa-width-auto"></i> {% trans "Add material booking" %}
+    </button>
+    <div id="add-booking-{{ day.isoformat }}{{ code }}" class="add-booking-form card bg-body-tertiary mt-2 px-2 pt-3 pb-2" hidden></div>
+    <div class="add-booking-message small text-body-secondary mt-2" role="status"></div>
+  </div>
+{% endif %}

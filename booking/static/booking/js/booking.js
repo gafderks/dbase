@@ -25,6 +25,18 @@ export default class Booking {
     return this._elem;
   }
 
+  set container(container) {
+    this._container = container;
+  }
+
+  get isFormOpen() {
+    return this._elem.classList.contains('display-form');
+  }
+
+  get _materialName() {
+    return this._elem.querySelector('.booking-name').textContent.trim();
+  }
+
   get materialId() {
     return this._elem.dataset.materialId;
   }
@@ -111,8 +123,7 @@ export default class Booking {
     for (const button of this._elem.querySelectorAll('.delete-booking')) {
       button.addEventListener('click', () => {
         const modal = document.getElementById('deleteBookingModal');
-        const bookingName = this._elem.querySelector('.booking-name').textContent;
-        modal.querySelector('.booking-name').textContent = bookingName.trim();
+        modal.querySelector('.booking-name').textContent = this._materialName;
         // This replaces the handler of the previous booking
         modal.querySelector('.confirm-delete').onclick = () => this.update(button);
       });
@@ -152,11 +163,14 @@ export default class Booking {
     } else if (isDelete) {
       this._container.removeBooking(this);
     } else {
+      const { materialId, _materialName: materialName } = this;
       const newElem = parseElement(data.booking_html);
       this._elem.replaceWith(newElem);
       this._elem = newElem;
       this._attachEvents();
-      this._container.onBookingChanged(this);
+      const isOtherMaterial = materialId !== this.materialId
+        || materialName !== this._materialName;
+      this._container.onBookingChanged(this, isOtherMaterial);
     }
   }
 

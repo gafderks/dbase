@@ -6,23 +6,25 @@
 
 {% block event_days %}
   {{ block.super }}
+  {% firstof current_group.slug 'all' as group_slug %}
   {% for day in current_event.days %}
     <div class="day row" data-date="{{ day.isoformat }}">
       {% include "booking/partials/day-nav.html" with list_views=list_views|get_item:day %}
       <div class="col-lg-9">
         <h4 id="day{{ day.isoformat }}">{{ day|date:"l"|capfirst }} {{ day }}</h4>
         {% for code, trans in parts_of_day %}
-          <div id="{{ day.isoformat }}{{ code }}" class="part-of-day" data-date="{{ day.isoformat }}" data-part-of-day="{{ code }}">
+          <div id="{{ day.isoformat }}{{ code }}" class="part-of-day" data-date="{{ day.isoformat }}" data-part-of-day="{{ code }}" data-lists-url="{% url 'booking:api:event_lists' current_event.slug group_slug day.isoformat code %}{% if filter.is_active %}?{{ request.GET.urlencode }}{% endif %}">
             <h5>{{ trans }}</h5>
-            {% for list_view_filter, bookings in list_views|get_item:day|get_item:code %}
-              {% if current_group %}
-                {% include "booking/partials/list-view-card.html" with include_group=False part_of_day=code %}
-              {% else %}
-                {% include "booking/partials/list-view-card.html" with include_group=True part_of_day=code %}
-              {% endif %}
-            {% endfor %}
+            {% include "booking/partials/list-view-lists.html" with list_views=list_views|get_item:day %}
+            {% include "booking/partials/add-booking.html" %}
           </div>
         {% endfor %}
+        {# Without games there is nothing to book on yet, so first add a game in the game view #}
+        {% if game_view_url and not bookable_parts_of_day|get_item:day %}
+          <a class="add-game-link btn btn-sm btn-outline-secondary d-print-none" href="{{ game_view_url }}#day{{ day.isoformat }}">
+            <i class="fa-solid fa-plus fa-width-auto"></i> {% trans "Add new game" %}
+          </a>
+        {% endif %}
       </div>
     </div>
   {% endfor %}

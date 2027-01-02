@@ -42,3 +42,13 @@ msgstr "Voorraad"
 msgid "The form could not be loaded. Reload the page and try again."
 msgstr ""
 "Het formulier kon niet worden geladen. Herlaad de pagina en probeer het opnieuw."
+
+#: booking/static/booking/js/partofday.js
+msgid "The booking was saved, but the lists could not be updated. Reload the page."
+msgstr ""
+"De aanvraag is opgeslagen, maar de lijsten konden niet worden bijgewerkt. "
+"Herlaad de pagina."
+
+#: booking/static/booking/js/partofday.js
+msgid "The booking was saved, but the current filter hides it."
+msgstr "De aanvraag is opgeslagen, maar wordt verborgen door het huidige filter."

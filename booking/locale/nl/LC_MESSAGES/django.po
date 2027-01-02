@@ -973,6 +973,14 @@ msgstr ""
 msgid "There are no open events."
 msgstr "Er zijn geen open evenementen."
 
+#: booking/forms.py
+msgid "Game not in the list?"
+msgstr "Staat het spel er niet bij?"
+
+#: booking/forms.py
+msgid "Add it in the game view"
+msgstr "Voeg het toe in de spelweergave"
+
 #~ msgid "Stock value must be specified if lendable stock value is specified."
 #~ msgstr ""
 #~ "Voorraad moet gespecificeerd worden als de uitleenbare voorraad is "

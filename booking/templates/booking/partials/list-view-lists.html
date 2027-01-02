@@ -1,0 +1,8 @@
+{% load dictionary %}
+{% for list_view_filter, bookings in list_views|get_item:code %}
+  {% if current_group %}
+    {% include "booking/partials/list-view-card.html" with include_group=False part_of_day=code %}
+  {% else %}
+    {% include "booking/partials/list-view-card.html" with include_group=True part_of_day=code %}
+  {% endif %}
+{% endfor %}

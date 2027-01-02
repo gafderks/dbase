@@ -4,6 +4,7 @@ from . import views
 from . import game
 from . import booking
 from . import event
+from . import event_list
 
 app_name = "api"
 urlpatterns = [
@@ -31,5 +32,16 @@ urlpatterns = [
         "event/<slug:event_slug>/<slug:group_slug>/xlsx/print",
         event.EventExcelPrintView.as_view(),
         name="excel_event_print",
+    ),
+    path(
+        "event/<slug:event_slug>/<slug:group_slug>/<str:day>/<str:part_of_day>/lists",
+        event_list.ListsView.as_view(),
+        name="event_lists",
+    ),
+    path(
+        "event/<slug:event_slug>/<slug:group_slug>/<str:day>/<str:part_of_day>"
+        "/booking/new",
+        event_list.NewBookingView.as_view(),
+        name="new_list_booking",
     ),
 ]
