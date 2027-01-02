@@ -284,8 +284,8 @@ class EventExcelPrintView(EventExcelView):
     document_name = gettext_lazy("Material list")
 
     # Width, horizontal alignment and text wrapping of the columns. The visible columns
-    #  have a total width of 97.4, which just fits on the page. Scaling to the page width
-    #  is not an option, as Excel then ignores the page breaks.
+    #  have a total width of 99, while about 100 fits on the page. Scaling to the page
+    #  width is not an option, as Excel then ignores the page breaks.
     COLUMNS = {
         "A": (3.77734375, "left", False),  # Day
         "B": (2.44140625, None, False),  # Daypart, only shows the first letters
@@ -298,24 +298,31 @@ class EventExcelPrintView(EventExcelView):
         "I": (17.44140625, None, True),  # Group
         "J": (10, "center", False),  # Workweek
         "K": (8, None, False),  # List, continues in the next cell if that is empty
-        "L": (38.21875, None, True),  # Comment
+        "L": (39.8, None, True),  # Comment
     }
     ALWAYS_HIDDEN = {"E", "F", "H", "J"}
 
     # In points
     LINE_HEIGHT = 15
     TEXT_BOX_HEIGHT = 22
-    LOGO_SIZE = (43.5, 36)
+
+    # Position in the page header, file, width and height in points
+    LOGOS = [
+        ("L", "djr_theme/img/logo-print.png", 43.5, 36),
+        ("R", "djr_theme/img/logo-mb-print.png", 35, 36),
+    ]
 
     def save(self, workbook, file):
-        logo = Path(finders.find("djr_theme/img/logo-print.png")).read_bytes()
+        logos = [
+            Logo(position, Path(finders.find(path)).read_bytes(), width, height)
+            for position, path, width, height in self.LOGOS
+        ]
         save_with_drawings(
             workbook,
             file,
-            Logo(logo, *self.LOGO_SIZE),
+            logos,
             self.text_boxes,
             last_column=len(self.COLUMNS),
-            last_width=self.COLUMNS["L"][0],
             height=self.TEXT_BOX_HEIGHT,
         )
 
@@ -418,6 +425,11 @@ class EventExcelPrintView(EventExcelView):
     @staticmethod
     def set_up_page(worksheet, title, event_name):
         worksheet.print_title_rows = "1:1"
+        # Without this, the text boxes could cause an extra page for the next column.
+        #  These are all rows of a worksheet, so that added rows are printed as well.
+        worksheet.print_area = "A1:L1048576"
+        # Aligns the table with the page header, which is a bit wider
+        worksheet.print_options.horizontalCentered = True
         worksheet.page_setup.paperSize = worksheet.PAPERSIZE_A4
         worksheet.page_setup.orientation = worksheet.ORIENTATION_PORTRAIT
         margins = worksheet.page_margins
@@ -431,7 +443,9 @@ class EventExcelPrintView(EventExcelView):
         title, event_name = (
             text.replace("&", "&&") for text in (title[:120], event_name[:70])
         )
-        worksheet.oddHeader.left.text = "&G"  # the logo
+        # The logos
+        worksheet.oddHeader.left.text = "&G"
+        worksheet.oddHeader.right.text = "&G"
         header = worksheet.oddHeader.center
         header.text = f'{title}\n&"-,Regular"&11 {event_name}'
         header.font = "-,Bold"

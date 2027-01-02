@@ -150,6 +150,8 @@ class EventExcelPrintViewTest(TestCase):
         self.assertEqual(sheet.page_setup.orientation, "portrait")
         self.assertEqual(int(sheet.page_setup.paperSize), 9)  # A4
         self.assertEqual(sheet.print_title_rows, "$1:$1")
+        self.assertIn("$A$1:$L$1048576", sheet.print_area)
+        self.assertTrue(sheet.print_options.horizontalCentered)
         # Excel ignores page breaks when fitting to a page
         self.assertFalse(sheet.sheet_properties.pageSetUpPr.fitToPage)
 
@@ -164,8 +166,8 @@ class EventExcelPrintViewTest(TestCase):
                     if not dimension.hidden
                 }
                 self.assertEqual("".join(sorted(widths)), visible)
-                # The width of an example that is known to fit
-                self.assertLess(sum(widths.values()), 97.5)
+                # A width of 100 just fits, 104 does not
+                self.assertLessEqual(sum(widths.values()), 99.1)
 
     def test_same_data_as_plain_list(self):
         self.book(comment="")
@@ -194,7 +196,7 @@ class EventExcelPrintViewTest(TestCase):
         header = self.export(*args, **filters).oddHeader.center.text
         return header.splitlines()[0]
 
-    def test_header_contains_event_name_and_logo(self):
+    def test_header_contains_event_name_and_logos(self):
         self.event.name = "2027 Speel & doe"
         self.event.save()
         for has_bookings in (False, True):
@@ -203,6 +205,7 @@ class EventExcelPrintViewTest(TestCase):
                     self.book()
                 sheet = self.export()
                 self.assertEqual(sheet.oddHeader.left.text, "&G")
+                self.assertEqual(sheet.oddHeader.right.text, "&G")
                 event_name = sheet.oddHeader.center.text.splitlines()[1]
                 self.assertEqual(event_name.strip(), "2027 Speel && doe")
 
@@ -212,9 +215,12 @@ class EventExcelPrintViewTest(TestCase):
                     )
                 ).content
                 with ZipFile(io.BytesIO(content)) as file:
-                    self.assertTrue(
-                        file.read("xl/media/logo.png").startswith(b"\x89PNG")
-                    )
+                    for number in (1, 2):
+                        logo = file.read(f"xl/media/logo{number}.png")
+                        self.assertTrue(logo.startswith(b"\x89PNG"))
+                    vml = file.read("xl/drawings/vmlDrawing1.vml").decode()
+                    self.assertIn('id="LH"', vml)
+                    self.assertIn('id="RH"', vml)
                     sheet_xml = file.read("xl/worksheets/sheet1.xml").decode()
                 self.assertIn("legacyDrawingHF", sheet_xml)
                 self.assertIn("Materiaallijst Alle groepen\n", sheet_xml)

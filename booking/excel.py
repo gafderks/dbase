@@ -1,5 +1,5 @@
 """
-Adds text boxes and a logo in the page header to Excel files, as openpyxl does not support
+Adds text boxes and logos in the page header to Excel files, as openpyxl does not support
 writing these.
 """
 
@@ -14,7 +14,7 @@ EMU_PER_PIXEL = 9525
 SHEET = "xl/worksheets/sheet1.xml"
 SHEET_RELATIONS = "xl/worksheets/_rels/sheet1.xml.rels"
 DRAWING = "xl/drawings/drawing1.xml"
-LOGO = "xl/media/logo.png"
+LOGO = "xl/media/logo{}.png"
 # Excel only supports images in a page header by means of the older format VML
 LOGO_DRAWING = "xl/drawings/vmlDrawing1.vml"
 LOGO_RELATIONS = "xl/drawings/_rels/vmlDrawing1.vml.rels"
@@ -32,7 +32,7 @@ TEXT_BOX_TEMPLATE = (
     "<xdr:twoCellAnchor>"
     "<xdr:from><xdr:col>0</xdr:col><xdr:colOff>{pixel}</xdr:colOff>"
     "<xdr:row>{row}</xdr:row><xdr:rowOff>{pixel}</xdr:rowOff></xdr:from>"
-    "<xdr:to><xdr:col>{last_column}</xdr:col><xdr:colOff>{right}</xdr:colOff>"
+    "<xdr:to><xdr:col>{next_column}</xdr:col><xdr:colOff>0</xdr:colOff>"
     "<xdr:row>{row}</xdr:row><xdr:rowOff>{bottom}</xdr:rowOff></xdr:to>"
     '<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{id}" '
     'name="TextBox {number}"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr>'
@@ -62,18 +62,23 @@ LOGO_TEMPLATE = (
     '<v:f eqn="prod @7 21600 pixelHeight"/><v:f eqn="sum @10 21600 0"/></v:formulas>'
     '<v:path o:extrusionok="f" gradientshapeok="t" o:connecttype="rect"/>'
     '<o:lock v:ext="edit" aspectratio="t"/></v:shapetype>'
-    # The id stands for the left part of the header
-    '<v:shape id="LH" o:spid="_x0000_s1025" type="#_x0000_t75" '
+    "{shapes}</xml>"
+)
+LOGO_SHAPE_TEMPLATE = (
+    # The id stands for the part of the header: left (LH) or right (RH)
+    '<v:shape id="{position}H" o:spid="_x0000_s{spid}" type="#_x0000_t75" '
     'style="position:absolute;margin-left:0;margin-top:0;width:{width}pt;'
-    'height:{height}pt;z-index:1"><v:imagedata o:relid="rId1" o:title="logo"/>'
-    '<o:lock v:ext="edit" rotation="t"/></v:shape></xml>'
+    'height:{height}pt;z-index:{number}">'
+    '<v:imagedata o:relid="rId{number}" o:title="logo{number}"/>'
+    '<o:lock v:ext="edit" rotation="t"/></v:shape>'
 )
 
 
 @dataclass
 class Logo:
-    """A PNG image for the left part of the page header, which has to contain &G."""
+    """A PNG image for a part of the page header, which has to contain &G."""
 
+    position: str  # L or R
     content: bytes
     width: float  # in points
     height: float
@@ -87,12 +92,11 @@ class TextBox:
     text: str
 
 
-def get_text_boxes_xml(text_boxes, last_column, last_width, height):
+def get_text_boxes_xml(text_boxes, last_column, height):
     """
     Returns the drawing with the text boxes.
     :param list[TextBox] text_boxes: text boxes
     :param int last_column: number of the last column of the table, starts at 1
-    :param float last_width: width of the last column
     :param float height: height of the text boxes in points
     :return str: xml
     """
@@ -102,11 +106,10 @@ def get_text_boxes_xml(text_boxes, last_column, last_width, height):
                 id=number + 1,
                 number=number,
                 row=text_box.row - 1,
-                last_column=last_column - 1,
+                # Ends at the start of the column after the table. The width of a column
+                #  in a printout differs from that on the screen, so do not use that.
+                next_column=last_column,
                 pixel=EMU_PER_PIXEL,
-                # Just within the last column, otherwise Excel prints an extra page. A
-                #  width of 1 is 7 pixels.
-                right=(int(last_width * 7) - 3) * EMU_PER_PIXEL,
                 bottom=int(height * EMU_PER_POINT),
                 size=1200,
                 text=escape(text_box.text),
@@ -116,12 +119,12 @@ def get_text_boxes_xml(text_boxes, last_column, last_width, height):
     )
 
 
-def save_with_drawings(workbook, file, logo, text_boxes, **table):
+def save_with_drawings(workbook, file, logos, text_boxes, **table):
     """
     Saves a workbook with one worksheet that contains a table and no drawings.
     :param Workbook workbook: workbook
     :param file: file to write to
-    :param Logo logo: logo for the page header
+    :param list[Logo] logos: logos for the page header
     :param list[TextBox] text_boxes: text boxes to add
     :param table: dimensions of the table, see get_text_boxes_xml
     """
@@ -132,15 +135,30 @@ def save_with_drawings(workbook, file, logo, text_boxes, **table):
             f'Type="{OFFICE}/{kind}" Target="/{target}"/>'
         )
 
-    new_files = {
-        LOGO: logo.content,
-        LOGO_DRAWING: LOGO_TEMPLATE.format(width=logo.width, height=logo.height),
-        LOGO_RELATIONS: f'<Relationships xmlns="{RELATIONS}">'
-        + relation("rId1", "image", LOGO)
-        + "</Relationships>",
-    }
-    elements = f'<legacyDrawingHF xmlns:r="{OFFICE}" r:id="rIdLogo"/>'
-    relations = relation("rIdLogo", "vmlDrawing", LOGO_DRAWING)
+    numbered_logos = list(enumerate(logos, 1))
+    new_files = {LOGO.format(number): logo.content for number, logo in numbered_logos}
+    new_files[LOGO_DRAWING] = LOGO_TEMPLATE.format(
+        shapes="".join(
+            LOGO_SHAPE_TEMPLATE.format(
+                position=logo.position,
+                spid=1024 + number,
+                number=number,
+                width=logo.width,
+                height=logo.height,
+            )
+            for number, logo in numbered_logos
+        )
+    )
+    new_files[LOGO_RELATIONS] = (
+        f'<Relationships xmlns="{RELATIONS}">'
+        + "".join(
+            relation(f"rId{number}", "image", LOGO.format(number))
+            for number, _ in numbered_logos
+        )
+        + "</Relationships>"
+    )
+    elements = f'<legacyDrawingHF xmlns:r="{OFFICE}" r:id="rIdLogos"/>'
+    relations = relation("rIdLogos", "vmlDrawing", LOGO_DRAWING)
     content_types = (
         '<Default Extension="png" ContentType="image/png"/>'
         '<Default Extension="vml" ContentType="application/'
