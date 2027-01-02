@@ -1,6 +1,6 @@
-$color_1: #495057;
+$color_1: var(--bs-secondary-color);
 $color_transparent: transparent;
-$color_3: #777;
+$color_3: var(--bs-secondary-color);
 
 .row > .form-label-group > label {
     /* Fix the floating label if it is in a column */

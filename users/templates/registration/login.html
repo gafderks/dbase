@@ -3,7 +3,7 @@
 {% load i18n %}
 {% load crispy_forms_tags %}
 
-{% block body_class %}base{% endblock %}
+{% block body_class %}base login{% endblock %}
 
 {% block layout %}
   <main class="frosted p-5 shadow m-sm-auto d-flex align-items-center col-md-6 col-sm-8 col-xl-4">
@@ -16,7 +16,7 @@
         {% endblock %}
       </div>
         {% crispy form %}
-      <p class="mt-5 mb-0 text-muted text-center">&copy; 2019-{% now "Y" %}</p>
+      <p class="mt-5 mb-0 text-body-secondary text-center">&copy; 2019-{% now "Y" %}</p>
     </div>
   </main>
     {% include "theme/footer.html" %}

@@ -14,6 +14,16 @@
   {% endblock %}
   <title>{% block window_title %}{% trans "Material Database" %}{% endblock %}</title>
 
+  {# Sets the color mode before the page is shown, color-mode.js handles changes #}
+  <script>
+    (() => {
+      const mode = localStorage.getItem('theme');
+      const isDark = mode === 'dark'
+        || (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.bsTheme = isDark ? 'dark' : 'light';
+    })();
+  </script>
+
   <link rel="stylesheet" href="{% static 'dbase/css/app.min.css' %}">
   {% block styles %}
     <link rel="stylesheet" href="{% static 'djr_theme/css/theme.css' %}">

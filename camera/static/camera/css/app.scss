@@ -52,7 +52,7 @@ canvas {
 }
 
 .material-item:hover {
-    background: #eee;
+    background: var(--bs-secondary-bg);
 }
 
 .camera-material h2 {

@@ -12,7 +12,7 @@
     {% endif %}
     <div class="game-header row">
       <div class="game-name card-name col-auto py-2">{{ game.name }}</div>
-      <div class="game-location col py-2 text-end text-secondary">
+      <div class="game-location col py-2 text-end text-body-secondary">
         {% if game.location %}
           <div title="{% trans "Location" %}" data-bs-toggle="tooltip" data-bs-placement="bottom">
             <i class='fa-solid fa-location-dot'></i> {{ game.location }}
@@ -62,8 +62,8 @@
       </table>
     </div>
     {% if can_book_on_game  %}
-    <div class="editor bg-light px-2 pb-2">
-      <h6 class="px-2 pt-2 text-secondary">
+    <div class="editor bg-body-tertiary px-2 pb-2">
+      <h6 class="px-2 pt-2 text-body-secondary">
         {% trans "Add material booking" %}
       </h6>
       {% crispy game.booking_form %}

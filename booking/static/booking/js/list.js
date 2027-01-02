@@ -107,7 +107,7 @@ export default class List extends BookingContainer {
 
     let amountCell;
     if (stock && stock !== '0') {
-      const stockElem = createText('small text-muted', ` ${stock}`, `${gettext('Stock')}: ${stock}`);
+      const stockElem = createText('small text-body-secondary', ` ${stock}`, `${gettext('Stock')}: ${stock}`);
       stockElem.prepend(parseElement('<i class="fa-solid fa-store"></i>'));
       amountCell = createElement('td', 'col-2', createText('', amountText, amountText), stockElem);
     } else {
@@ -124,7 +124,7 @@ export default class List extends BookingContainer {
       amountCell,
       createElement('td', 'col-4 col-md',
         createText('', bookingsText, bookingsText),
-        createText('small text-muted', gamesText, gamesText)
+        createText('small text-body-secondary', gamesText, gamesText)
       )
     );
     handler.addEventListener('click', () => {

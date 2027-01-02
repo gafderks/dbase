@@ -3,7 +3,7 @@ nav.navbar li > a svg ~ span {
 }
 
 nav.navbar .nav-link.active {
-    background: #ddd;
+    background: var(--bs-secondary-bg);
 }
 
 .input-group .autocomplete > input {

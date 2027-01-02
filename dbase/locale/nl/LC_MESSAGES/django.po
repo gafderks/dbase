@@ -100,6 +100,22 @@ msgstr "Zoeken"
 msgid "Material not found..."
 msgstr "Materiaal niet gevonden..."
 
+#: dbase/templates/theme/navigation.html
+msgid "Color mode"
+msgstr "Kleurmodus"
+
+#: dbase/templates/theme/navigation.html
+msgid "Light"
+msgstr "Licht"
+
+#: dbase/templates/theme/navigation.html
+msgid "Dark"
+msgstr "Donker"
+
+#: dbase/templates/theme/navigation.html
+msgid "Auto"
+msgstr "Automatisch"
+
 #~ msgid "[Unnamed category]"
 #~ msgstr "[Naamloze categorie]"
 

@@ -13,7 +13,7 @@
   </td>
   <td class="booking-material booking-info col col-md-3">
     {% if booking.material %}
-      <a role="button" data-catalog-item="{% url 'catalog:material_modal' booking.material.pk %}" data-bs-toggle="modal" data-bs-target="#catalogModal" class="link-dark link-underline-opacity-0 link-underline-opacity-100-hover booking-name">
+      <a role="button" data-catalog-item="{% url 'catalog:material_modal' booking.material.pk %}" data-bs-toggle="modal" data-bs-target="#catalogModal" class="link-body-emphasis link-underline-opacity-0 link-underline-opacity-100-hover booking-name">
         {{ booking }}
       </a>
     {% else %}
@@ -21,7 +21,7 @@
       {{ booking }}
     </div>
     {% endif %}
-    <div class="booking-material-category small text-muted text-truncate">
+    <div class="booking-material-category small text-body-secondary text-truncate">
       {% if booking.material %}
         {{ booking.material.categories.all.0 }}
       {% else %}
@@ -39,7 +39,7 @@
     {% if include_group %}
       <td class="booking-game-group booking-info col-3 col-md-2" data-group-id="{{ booking.game.group.pk }}">
         <div class="text-truncate" title="{{ booking.game.group.name }}" data-bs-toggle="tooltip" data-bs-placement="left">{{ booking.game.group.name }}</div>
-        <div class="booking-game small text-muted">
+        <div class="booking-game small text-body-secondary">
           <a class="link-primary link-underline-opacity-0 link-underline-opacity-100-hover text-truncate" title="{{ booking.game.name }}" data-bs-toggle="tooltip" data-bs-placement="left" href="{% url "booking:event_games_group" booking.game.event.slug booking.game.group.slug %}#game{{ booking.game.pk }}">
             {{ booking.game.name }}
           </a>
@@ -72,10 +72,10 @@
   </td>
   {# On small screens the comment is below the material, without space in between #}
   {% spaceless %}
-  <td class="booking-comment booking-info text-truncate d-flex align-items-center col-md col-12 {% if booking.comment %}pt-0 pt-md-1{% else %}py-0 py-md-1{% endif %} small text-muted text-wrap flex-wrap">
+  <td class="booking-comment booking-info text-truncate d-flex align-items-center col-md col-12 {% if booking.comment %}pt-0 pt-md-1{% else %}py-0 py-md-1{% endif %} small text-body-secondary text-wrap flex-wrap">
     {% if booking.comment %}
       <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans "Comment" %}">
-        <i class="fa-regular fa-fw fa-comment text-secondary me-2 d-md-none"></i>
+        <i class="fa-regular fa-fw fa-comment text-body-secondary me-2 d-md-none"></i>
       </span>
       {{ booking.comment }}
     {% endif %}
@@ -97,7 +97,7 @@
 
   {% if booking.custom_material %}
     {% if perms.booking.add_material or perms.booking.add_materialalias %}
-      <td class="booking-admin-controls editor d-none col-12 small text-muted d-md-flex">
+      <td class="booking-admin-controls editor d-none col-12 small text-body-secondary d-md-flex">
         <ul class="list-horizontal">
           {% if perms.booking.add_material %}
             <li><a href="{% url 'admin:booking_material_add' %}?name={{ booking.custom_material|urlencode }}" class="link-secondary link-underline-opacity-0 link-underline-opacity-100-hover">{% trans "Create new material" %}</a></li>
