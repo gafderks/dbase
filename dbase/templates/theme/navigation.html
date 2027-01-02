@@ -25,7 +25,7 @@
               <i class="fa-regular fa-calendar-days fa-fw"></i>
               <span>{{ current_event.name }}</span>
               <span class="d-inline d-sm-none d-lg-inline">
-                {% if current_event.is_privileged or current_event.is_locked %}
+                {% if current_event.is_privileged or current_event.is_locked or current_event.is_not_started %}
                   {% has_perm 'booking.book_on_event' user current_event as can_book_on_event %}
                   {% if can_book_on_event %}
                     <i class="fa-solid fa-lock ms-2 text-body-secondary"></i>
@@ -40,7 +40,7 @@
               <a class="dropdown-item {% if current_event == event %}active{% endif %}" href="{{ event.get_absolute_url }}">
                 <i class="fa-regular fa-calendar-days fa-fw"></i>
                 <span>{{ event.name }}</span>
-                {% if event.is_privileged or event.is_locked %}
+                {% if event.is_privileged or event.is_locked or event.is_not_started %}
                   {% has_perm 'booking.book_on_event' user event as can_book_on_event %}
                   {% if can_book_on_event %}
                     <i class="fa-solid fa-lock ms-2 text-body-secondary"></i>

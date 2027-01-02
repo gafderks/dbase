@@ -21,7 +21,9 @@ class EventManager(models.Manager):
     def editable(user):
         query = Event.objects.viewable(user)
         if not user.has_perm("booking.book_on_locked_events"):
-            query = query.filter(locked=False, privileged_booking_end__gt=now())
+            query = query.filter(
+                locked=False, booking_start__lte=now(), privileged_booking_end__gt=now()
+            )
         if not user.has_perm("booking.book_on_privileged_events"):
             query = query.filter(booking_end__gt=now())
         return query
@@ -114,13 +116,22 @@ class Event(RulesModel):
             return self.BookingStatus.HIDDEN
         if self.locked:
             return self.BookingStatus.LOCKED
-        if _now < self.booking_start:
+        if self.is_not_started:
             return self.BookingStatus.NOT_STARTED
         if _now < self.booking_end:
             return self.BookingStatus.OPENED
         if _now < self.privileged_booking_end:
             return self.BookingStatus.PRIVILEGED
         return self.BookingStatus.LOCKED
+
+    @property
+    def is_not_started(self):
+        """
+        Check whether the booking period has yet to start. Until then, only users that
+        may book on locked events can book.
+        :return: bool
+        """
+        return now() < self.booking_start
 
     @property
     def is_privileged(self):
